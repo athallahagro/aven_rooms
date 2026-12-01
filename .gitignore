@@ -1,0 +1,6 @@
+htdocs/config/config.php
+htdocs/uploads/units/*
+!htdocs/uploads/units/.gitkeep
+htdocs/pages/admin/setup_admin.php
+.DS_Store
+*.log
