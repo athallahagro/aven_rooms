@@ -4,3 +4,4 @@ htdocs/uploads/units/*
 htdocs/pages/admin/setup_admin.php
 .DS_Store
 *.log
+htdocs/dev_login.php
