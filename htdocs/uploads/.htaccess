@@ -1,0 +1,5 @@
+# Upload hanya file statis, PHP tidak boleh jalan di sini
+RemoveHandler .php .phtml .php3 .php5
+<FilesMatch "\.(php|phtml|php3|php5)$">
+    Require all denied
+</FilesMatch>
