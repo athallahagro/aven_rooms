@@ -21,7 +21,7 @@ function json_error($code, $message, $status = 400, $details = []) {
 function install_error_handler() {
     set_exception_handler(function ($e) {
         error_log(get_class($e) . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
-        jeson_error('INTERNAL', 'Terjadi kesalahan server', 500);
+        json_error('INTERNAL', 'Terjadi kesalahan server', 500);
     });
 }
 
