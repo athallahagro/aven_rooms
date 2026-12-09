@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Akun - Aven Rooms</title>
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/pages.css">
+</head>
+<body>
+
+  <main class="auth-wrapper">
+    <section class="auth-card">
+      <header class="auth-header">
+        <a href="../index.html" class="auth-back">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+          Kembali ke Beranda
+        </a>
+        <h1 class="auth-title">Buat Akun Aven Rooms</h1>
+        <p class="auth-subtitle">Daftar untuk mulai membeli, titip jual, atau request pencarian gadget.</p>
+      </header>
+
+      <div id="alert-box" class="alert" role="alert"></div>
+
+      <form id="register-form" novalidate>
+        <div class="form-group">
+          <label for="name" class="form-label">Nama Lengkap</label>
+          <input type="text" id="name" name="name" class="form-input" placeholder="Masukkan nama lengkap kamu" required autocomplete="name">
+          <span id="error-name" class="form-error-text"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="email" class="form-label">Email</label>
+          <input type="email" id="email" name="email" class="form-input" placeholder="contoh@email.com" required autocomplete="email">
+          <span id="error-email" class="form-error-text"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="phone" class="form-label">Nomor WhatsApp</label>
+          <input type="tel" id="phone" name="phone" class="form-input" placeholder="081234567890" required autocomplete="tel">
+          <span class="form-helper">Nomor ini dipakai admin untuk konfirmasi jadwal COD atau update QC unit.</span>
+          <span id="error-phone" class="form-error-text"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="password" class="form-label">Kata Sandi</label>
+          <input type="password" id="password" name="password" class="form-input" placeholder="Minimal 8 karakter" required autocomplete="new-password">
+          <span id="error-password" class="form-error-text"></span>
+        </div>
+
+        <button type="submit" id="submit-btn" class="btn btn-primary btn-full">
+          Daftar Sekarang
+        </button>
+      </form>
+
+      <footer class="auth-footer">
+        Sudah punya akun? <a href="login.html" class="auth-link">Masuk di sini</a>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    const registerForm = document.getElementById('register-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const alertBox = document.getElementById('alert-box');
+
+    const fields = ['name', 'email', 'phone', 'password'];
+
+    function resetErrors() {
+      alertBox.className = 'alert';
+      alertBox.textContent = '';
+
+      fields.forEach((field) => {
+        const inputEl = document.getElementById(field);
+        const errorEl = document.getElementById(`error-${field}`);
+        inputEl.classList.remove('is-error');
+        errorEl.classList.remove('is-visible');
+        errorEl.textContent = '';
+      });
+    }
+
+    function showFieldError(field, message) {
+      const inputEl = document.getElementById(field);
+      const errorEl = document.getElementById(`error-${field}`);
+      if (inputEl && errorEl) {
+        inputEl.classList.add('is-error');
+        errorEl.textContent = message;
+        errorEl.classList.add('is-visible');
+      }
+    }
+
+    // Tampilkan banner alert di bagian atas form
+    function showAlert(type, message) {
+      alertBox.className = `alert alert-${type} is-visible`;
+      alertBox.textContent = message;
+    }
+
+    registerForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      resetErrors();
+
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const password = document.getElementById('password').value;
+
+      let hasClientError = false;
+
+      if (!name) {
+        showFieldError('name', 'Nama lengkap wajib diisi.');
+        hasClientError = true;
+      }
+
+      if (!email) {
+        showFieldError('email', 'Email wajib diisi.');
+        hasClientError = true;
+      } else if (!email.includes('@') || !email.includes('.')) {
+        showFieldError('email', 'Format email tidak valid.');
+        hasClientError = true;
+      }
+
+      if (!phone) {
+        showFieldError('phone', 'Nomor WhatsApp wajib diisi.');
+        hasClientError = true;
+      } else if (phone.length < 10) {
+        showFieldError('phone', 'Nomor WhatsApp minimal 10 digit.');
+        hasClientError = true;
+      }
+
+      if (!password) {
+        showFieldError('password', 'Kata sandi wajib diisi.');
+        hasClientError = true;
+      } else if (password.length < 8) {
+        showFieldError('password', 'Kata sandi minimal 8 karakter.');
+        hasClientError = true;
+      }
+
+      if (hasClientError) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Mendaftarkan akun...';
+
+      try {
+        const response = await fetch('../api/auth/register.php', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ name, email, phone, password })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || result.error) {
+          const err = result.error || {};
+          if (err.code === 'VALIDATION' && err.details) {
+            Object.entries(err.details).forEach(([field, msg]) => {
+              showFieldError(field, msg);
+            });
+          } else {
+            showAlert('error', err.message || 'Pendaftaran gagal. Periksa kembali data kamu.');
+          }
+          return;
+        }
+
+        showAlert('success', 'Akun berhasil dibuat. Mengalihkan ke halaman Masuk...');
+        registerForm.reset();
+
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 1200);
+
+      } catch (error) {
+        showAlert('error', 'Gagal terhubung ke server. Pastikan Apache dan MySQL aktif.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Daftar Sekarang';
+      }
+    });
+  </script>
+</body>
+</html>
