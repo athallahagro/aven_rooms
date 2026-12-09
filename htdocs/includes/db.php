@@ -15,7 +15,7 @@ function db() {
         ]);
     } catch (PDOException $e) {
         error_log('DB connect gagal: ' . $e->getMessage()); // detail ke log, bukan ke user
-        json_error('INTERNAL'. 'Terjadi kesalahan server', 500);
+        json_error('INTERNAL', 'Terjadi kesalahan server', 500);
     }
     return $pdo;
 }
