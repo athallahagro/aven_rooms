@@ -12,19 +12,22 @@ $sql = 'SELECT id, device_name, storage, color, budget_max, service_fee, status,
         FROM device_requests WHERE user_id = ?';
 $params = [$userId];
 if ($lastId) { $sql .= ' AND id < ?'; $params[] = $lastId; }
-$sql .= " ORDER BY id DESC LIMIT $limit"; // $limit sudah int
+$fetch = $limit + 1;
+$sql .= " ORDER BY id DESC LIMIT $fetch";  // $fetch sudah int, aman
 
 $st = db()->prepare($sql);
 $st->execute($params);
 $rows = $st->fetchAll();
+$hasMore = count($rows) > $limit;
+if ($hasMore) array_pop($rows);
 
 foreach ($rows as &$r) {
     $r['budget_max'] = (int) $r['budget_max'];
     $r['service_fee'] = (int) $r['service_fee'];
 }
-unset $r;
+unset($r);
 
 json_ok([
     'items'        => $rows,
-    'next_cursor'  => count($rows) === $limit ? end($rows)['id'] : null, 
+    'next_cursor' => $hasMore ? end($rows)['id'] : null,
 ]);
