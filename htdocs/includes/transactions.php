@@ -19,14 +19,46 @@ function tx_column(string $source): string {
     return TX_SOURCE_COLUMNS[$source];
 }
 
-// Buat satu baris transaksi. $t: user_id, source, source_id, type, amount, method, status, note
+// Buat satu baris transaksi. $t: user_id, source+source_id (atau order_id/consignment_id/request_id),
+// type, amount, method, status, note.
 // status 'berhasil' otomatis mengisi paid_at dengan waktu sekarang. Balik id transaksi.
+function resolve_transaction_source(array $t): array {
+    if (isset($t['source']) && $t['source'] !== '') {
+        $col      = tx_column((string) $t['source']);
+        $sourceId = filter_var($t['source_id'] ?? null, FILTER_VALIDATE_INT);
+        if ($sourceId === false || $sourceId <= 0) {
+            throw new InvalidArgumentException('source_id harus lebih dari 0');
+        }
+        return [$col, (int) $sourceId];
+    }
+
+    // Fallback untuk pemanggil yang mengirim kolom sumber langsung (mis. order_id)
+    $found = [];
+    foreach (TX_SOURCE_COLUMNS as $col) {
+        if (isset($t[$col]) && $t[$col] !== '') {
+            $id = filter_var($t[$col], FILTER_VALIDATE_INT);
+            if ($id === false || $id <= 0) {
+                throw new InvalidArgumentException("$col harus lebih dari 0");
+            }
+            $found[] = [$col, (int) $id];
+        }
+    }
+
+    if (count($found) !== 1) {
+        throw new InvalidArgumentException('Transaksi harus memiliki tepat satu sumber');
+    }
+
+    return $found[0];
+}
+
 function record_transaction(PDO $pdo, array $t): int {
-    $col    = tx_column($t['source'] ?? '');
-    $amount = (int) ($t['amount'] ?? 0);
+    [$col, $sourceId] = resolve_transaction_source($t);
+    $userId = filter_var($t['user_id'] ?? null, FILTER_VALIDATE_INT);
+    $amount = filter_var($t['amount'] ?? null, FILTER_VALIDATE_INT);
     $status = $t['status'] ?? 'menunggu';
 
-    if ($amount <= 0)                                    throw new InvalidArgumentException('amount harus lebih dari 0');
+    if ($userId === false || $userId <= 0)                throw new InvalidArgumentException('user_id harus lebih dari 0');
+    if ($amount === false || $amount <= 0)                throw new InvalidArgumentException('amount harus lebih dari 0');
     if (!in_array($t['type'] ?? '', TX_TYPES, true))     throw new InvalidArgumentException('type tidak valid');
     if (!in_array($t['method'] ?? '', TX_METHODS, true)) throw new InvalidArgumentException('method tidak valid');
     if (!in_array($status, TX_STATUSES, true))           throw new InvalidArgumentException('status tidak valid');
@@ -35,7 +67,7 @@ function record_transaction(PDO $pdo, array $t): int {
         "INSERT INTO transactions (user_id, $col, type, amount, method, status, paid_at, note)
          VALUES (?, ?, ?, ?, ?, ?, CASE WHEN ? = 'berhasil' THEN NOW() ELSE NULL END, ?)"
     )->execute([
-        (int) $t['user_id'], (int) $t['source_id'], $t['type'], $amount,
+        (int) $userId, $sourceId, $t['type'], (int) $amount,
         $t['method'], $status, $status, $t['note'] ?? null,
     ]);
     return (int) $pdo->lastInsertId();
