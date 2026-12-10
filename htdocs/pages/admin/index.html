@@ -58,26 +58,26 @@
       <section class="stat-grid" aria-label="Ringkasan Data">
         <article class="stat-card">
           <span class="stat-label">Unit Ready Stock</span>
-          <strong class="stat-value" id="stat-units">12</strong>
+          <strong class="stat-value" id="stat-units">-</strong>
           <span class="stat-note">Siap dijual di katalog</span>
         </article>
 
         <article class="stat-card">
           <span class="stat-label">Request Cari Device</span>
-          <strong class="stat-value" id="stat-requests">4</strong>
+          <strong class="stat-value" id="stat-requests">-</strong>
           <span class="stat-note">Perlu dicarikan atau QC</span>
         </article>
 
         <article class="stat-card">
-          <span class="stat-label">Pesanan & Titip Jual</span>
-          <strong class="stat-value" id="stat-orders">3</strong>
-          <span class="stat-note">Menunggu jadwal COD</span>
+          <span class="stat-label">Pesanan Aktif</span>
+          <strong class="stat-value" id="stat-orders">-</strong>
+          <span class="stat-note">Menunggu atau dikonfirmasi</span>
         </article>
 
         <article class="stat-card">
-          <span class="stat-label">Pendapatan Bulan Ini</span>
-          <strong class="stat-value" id="stat-revenue">Rp 18.400.000</strong>
-          <span class="stat-note">Dari unit terjual & komisi</span>
+          <span class="stat-label">Total Pendapatan</span>
+          <strong class="stat-value" id="stat-revenue">-</strong>
+          <span class="stat-note">Dari unit terjual &amp; komisi</span>
         </article>
       </section>
 
@@ -99,20 +99,7 @@
               </tr>
             </thead>
             <tbody id="recent-requests-body">
-              <tr>
-                <td>Evan Adji</td>
-                <td>iPhone 13 128GB (Eks iBox)</td>
-                <td>Rp 5.500.000</td>
-                <td><span class="badge badge-warning">Sedang dicari</span></td>
-                <td><a href="requests.html" class="table-action-link">Ubah Status</a></td>
-              </tr>
-              <tr>
-                <td>Bu Agis</td>
-                <td>iPad Gen 9 64GB Wi-Fi</td>
-                <td>Rp 4.000.000</td>
-                <td><span class="badge badge-primary">Proses QC</span></td>
-                <td><a href="requests.html" class="table-action-link">Ubah Status</a></td>
-              </tr>
+              <tr><td colspan="5" style="text-align:center; color: var(--color-text-muted); padding: 24px;">Memuat data...</td></tr>
             </tbody>
           </table>
         </div>
@@ -136,20 +123,7 @@
               </tr>
             </thead>
             <tbody id="recent-units-body">
-              <tr>
-                <td>iPhone 13 128GB</td>
-                <td>BH 87% · Fullset</td>
-                <td>Rp 5.200.000</td>
-                <td><span class="badge badge-success">Ready</span></td>
-                <td><a href="unit-form.html?id=1" class="table-action-link">Ubah</a></td>
-              </tr>
-              <tr>
-                <td>MacBook Air M1 8/256GB</td>
-                <td>BH 91% · Eks iBox</td>
-                <td>Rp 8.400.000</td>
-                <td><span class="badge badge-success">Ready</span></td>
-                <td><a href="unit-form.html?id=2" class="table-action-link">Ubah</a></td>
-              </tr>
+              <tr><td colspan="5" style="text-align:center; color: var(--color-text-muted); padding: 24px;">Memuat data...</td></tr>
             </tbody>
           </table>
         </div>
@@ -158,33 +132,132 @@
   </div>
 
   <script>
-    // sesi cek admin
+    const requestStatusMeta = {
+      diterima: { text: 'Request diterima', badgeClass: 'badge' },
+      dicari: { text: 'Sedang dicari', badgeClass: 'badge badge-warning' },
+      qc: { text: 'Proses QC', badgeClass: 'badge badge-primary' },
+      siap_cod: { text: 'Siap COD', badgeClass: 'badge badge-success' },
+      selesai: { text: 'Selesai', badgeClass: 'badge badge-success' },
+      dibatalkan: { text: 'Dibatalkan', badgeClass: 'badge' }
+    };
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatRupiah(angka) {
+      return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+    }
+
     async function checkAdminSession() {
       try {
-        const res = await fetch('../../api/auth/me.php');
+        const res = await fetch('../../api/auth/me.php', { credentials: 'same-origin' });
         if (res.status === 401 || res.status === 403) {
           window.location.href = '../login.html';
-          return;
+          return false;
         }
         const json = await res.json();
-        if (json.data && json.data.role !== 'admin') {
+        if (json.data?.user?.role !== 'admin') {
           window.location.href = '../../index.html';
+          return false;
         }
+        return true;
       } catch (err) {
         console.error('Gagal cek sesi admin:', err);
+        return false;
       }
     }
 
-    // fungsi logout
+    async function loadDashboard() {
+      try {
+        const [unitsRes, reqRes, ordersRes, revRes] = await Promise.all([
+          fetch('../../api/units/list.php?limit=50', { credentials: 'same-origin' }),
+          fetch('../../api/admin/requests_list.php?limit=50', { credentials: 'same-origin' }),
+          fetch('../../api/admin/orders_list.php', { credentials: 'same-origin' }),
+          fetch('../../api/admin/report_revenue.php', { credentials: 'same-origin' })
+        ]);
+
+        const [unitsJson, reqJson, ordersJson, revJson] = await Promise.all([
+          unitsRes.json(),
+          reqRes.json(),
+          ordersRes.json(),
+          revRes.json()
+        ]);
+
+        const units = Array.isArray(unitsJson.data?.items) ? unitsJson.data.items : [];
+        const requests = Array.isArray(reqJson.data?.items) ? reqJson.data.items : [];
+        const orders = Array.isArray(ordersJson.data) ? ordersJson.data : [];
+        const summary = revJson.data?.summary || {};
+
+        const activeRequests = requests.filter((r) => r.status !== 'selesai' && r.status !== 'dibatalkan');
+        const activeOrders = orders.filter((o) => o.status === 'menunggu' || o.status === 'dikonfirmasi');
+
+        document.getElementById('stat-units').textContent = String(units.length);
+        document.getElementById('stat-requests').textContent = String(activeRequests.length);
+        document.getElementById('stat-orders').textContent = String(activeOrders.length);
+        document.getElementById('stat-revenue').textContent = formatRupiah(summary.total_revenue || 0);
+
+        const reqBody = document.getElementById('recent-requests-body');
+        if (requests.length === 0) {
+          reqBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--color-text-muted); padding: 24px;">Belum ada request pencarian.</td></tr>';
+        } else {
+          reqBody.innerHTML = requests.slice(0, 5).map((r) => {
+            const meta = requestStatusMeta[r.status] || { text: r.status, badgeClass: 'badge' };
+            return `
+              <tr>
+                <td>${escapeHtml(r.customer_name)}</td>
+                <td>${escapeHtml(r.device_name)}${r.storage ? ' ' + escapeHtml(r.storage) : ''}</td>
+                <td>${formatRupiah(r.budget_max)}</td>
+                <td><span class="${escapeHtml(meta.badgeClass)}">${escapeHtml(meta.text)}</span></td>
+                <td><a href="requests.html" class="table-action-link">Ubah Status</a></td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        const unitBody = document.getElementById('recent-units-body');
+        if (units.length === 0) {
+          unitBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--color-text-muted); padding: 24px;">Belum ada unit ready.</td></tr>';
+        } else {
+          unitBody.innerHTML = units.slice(0, 5).map((u) => {
+            const bhText = u.battery_health !== null && u.battery_health !== undefined ? `BH ${Number(u.battery_health)}% · ` : '';
+            const cond = `${bhText}${u.completeness || u.origin || 'Siap pakai'}`;
+            return `
+              <tr>
+                <td>${escapeHtml(u.name)}</td>
+                <td>${escapeHtml(cond)}</td>
+                <td>${formatRupiah(u.price)}</td>
+                <td><span class="badge badge-success">Ready</span></td>
+                <td><a href="unit-form.html?id=${Number(u.id)}" class="table-action-link">Ubah</a></td>
+              </tr>
+            `;
+          }).join('');
+        }
+      } catch (err) {
+        console.error('Gagal memuat dashboard:', err);
+      }
+    }
+
     document.getElementById('logout-btn').addEventListener('click', async (event) => {
       event.preventDefault();
       try {
-        await fetch('../../api/auth/logout.php', { method: 'POST' });
+        await fetch('../../api/auth/logout.php', { method: 'POST', credentials: 'same-origin' });
       } finally {
         window.location.href = '../login.html';
       }
     });
 
+    (async () => {
+      const ok = await checkAdminSession();
+      if (ok) {
+        await loadDashboard();
+      }
+    })();
   </script>
 </body>
 </html>

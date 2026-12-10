@@ -4,7 +4,9 @@ require_once __DIR__ . '/../../includes/db.php';
 require_once __DIR__ . '/../../includes/auth_guard.php';
 
 install_error_handler();
-require_method('PUT');
+if (!in_array($_SERVER['REQUEST_METHOD'], ['POST', 'PUT'], true)) {
+    json_error('METHOD_NOT_ALLOWED', 'Method tidak diizinkan', 405);
+}
 
 $admin_id = require_admin();
 $input = read_json();
@@ -46,13 +48,13 @@ if ($name === '') {
     json_error('INVALID_NAME', 'Nama gadget wajib diisi', 422);
 }
 
-if (!is_numeric($price) || $price < 0) {
+if (!is_numeric($price) || $price <= 0) {
     json_error('INVALID_PRICE', 'Harga tidak valid', 422);
 }
 
 $storage = $input['storage'] ?? null;
 $color = $input['color'] ?? null;
-$battery_health = $input['battery_health'] ?? null;
+$battery_health = ($input['battery_health'] ?? null) === '' ? null : ($input['battery_health'] ?? null);
 $completeness = $input['completeness'] ?? null;
 $origin = $input['origin'] ?? null;
 $network = $input['network'] ?? null;
