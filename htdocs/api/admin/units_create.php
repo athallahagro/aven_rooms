@@ -35,14 +35,14 @@ if ($name === '') {
     json_error('INVALID_NAME', 'Nama gadget wajib diisi', 422);
 }
 
-if (!is_numeric($price) || $price < 0) {
+if (!is_numeric($price) || $price <= 0) {
     json_error('INVALID_PRICE', 'Harga tidak valid', 422);
 }
 
 // Data opsional
 $storage = $input['storage'] ?? null;
 $color = $input['color'] ?? null;
-$battery_health = $input['battery_health'] ?? null;
+$battery_health = ($input['battery_health'] ?? null) === '' ? null : ($input['battery_health'] ?? null);
 $completeness = $input['completeness'] ?? null;
 $origin = $input['origin'] ?? null;
 $network = $input['network'] ?? null;

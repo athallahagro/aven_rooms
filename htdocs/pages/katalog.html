@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Katalog Aven Rooms</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+  <link rel="stylesheet" href="../assets/css/katalog.css">
+</head>
+<body>
+  <header class="header">
+    <nav class="navbarInti">
+      <a class="brand" href="beranda.html">
+        <img class="logo" src="../assets/img/logo%20aven.png" alt="Logo Aven Rooms">
+        <span>Aven Rooms</span>
+      </a>
+
+      <ul class="navlist">
+        <li><a href="beranda.html">Beranda</a></li>
+        <li><a href="katalog.html">Katalog</a></li>
+        <li><a href="Layanan.html">Layanan</a></li>
+        <li><a href="detail-unit.html">Aktivitas</a></li>
+        <li><a href="profil.html">Profil</a></li>
+      </ul>
+
+      <a class="btnMasuk" href="login.html">Masuk</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="s5">
+      <div class="jk">
+        <h1>Katalog Unit Ready</h1>
+        <span>Semua unit sudah lolos QC tim Aven Rooms dan siap COD sekitar Jakarta atau rekber.</span>
+      </div>
+
+      <div>
+        <form id="search-form" class="f1">
+          <input type="search" id="search-input" placeholder="Cari iPhone, iPad, MacBook" maxlength="50">
+          <button type="submit">Cari</button>
+        </form>
+      </div>
+    </section>
+
+    <nav aria-label="Filter kategori katalog">
+      <ul class="filter-kategori" id="category-filter">
+        <li><a href="#" class="aktif" data-category-id="">Semua</a></li>
+        <li><a href="#" data-category-id="1">iPhone</a></li>
+        <li><a href="#" data-category-id="2">iPad</a></li>
+        <li><a href="#" data-category-id="3">MacBook</a></li>
+        <li><a href="#" data-category-id="4">Android</a></li>
+        <li><a href="#" data-category-id="5">Laptop</a></li>
+      </ul>
+    </nav>
+
+    <p id="katalog-status" class="text-center mt-4 text-muted">Memuat unit...</p>
+
+    <section id="grid-katalog" class="grid-katalog" aria-live="polite"></section>
+
+    <div id="load-more-wrap" class="text-center my-4" hidden>
+      <button type="button" id="load-more-btn" class="btn btn-outline-secondary rounded-pill px-4">Muat Lebih Banyak</button>
+    </div>
+  </main>
+
+  <script src="../assets/js/katalog.js"></script>
+</body>
+</html>
