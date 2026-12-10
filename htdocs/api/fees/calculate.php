@@ -5,8 +5,8 @@ install_error_handler();
 require_method('GET');
 
 $price = filter_var($_GET['price'] ?? null, FILTER_VALIDATE_INT);
-if ($price === false || $price === null || $price <= 0) {
-    json_error('VALIDATION', 'price harus angka lebih dari 0', 422, ['price' => 'wajib']);
+if ($price === false || $price === null || $price <= 0 || $price > 999999999999) {
+    json_error('VALIDATION', 'price harus angka antara 1 sampai 999999999999', 422, ['price' => 'wajib']);
 }
 
 $fee = fee_for_price(db(), $price);

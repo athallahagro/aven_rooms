@@ -26,8 +26,10 @@ $st = $pdo->prepare(
 );
 $st->execute([$id]);
 
-$req['budget_max']  = (int) $req['budget_max'];
-$req['service_fee'] = (int) $req['service_fee'];
-$req['timeline']    = $st->fetchAll();
+$req['id']            = (int) $req['id'];
+$req['budget_max']    = (int) $req['budget_max'];
+$req['service_fee']   = (int) $req['service_fee'];
+$req['found_unit_id'] = $req['found_unit_id'] === null ? null : (int) $req['found_unit_id'];
+$req['timeline']      = $st->fetchAll();
 
 json_ok($req);
