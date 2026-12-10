@@ -23,7 +23,7 @@ if (!$unit_id || $unit_id <= 0) {
     json_error('INVALID_ID', 'ID gadget tidak valid', 422);
 }
 
-if ($sort_order === false || $sort_order < 0) {
+if ($sort_order === false || $sort_order < 0 || $sort_order > 255) {
     json_error('INVALID_SORT_ORDER', 'Urutan media tidak valid', 422);
 }
 

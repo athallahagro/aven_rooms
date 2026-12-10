@@ -19,6 +19,13 @@ $label = trim($input['label'] ?? '');
 $is_passed = $input['is_passed'] ?? 0;
 $note = trim($input['note'] ?? '');
 
+if (
+    mb_strlen($label, 'UTF-8') > 120 ||
+    mb_strlen($note, 'UTF-8') > 255
+) {
+    json_error('VALIDATION_ERROR', 'Nama pemeriksaan atau catatan terlalu panjang', 422);
+}
+
 // Validasi unit ID
 if (!$unit_id || $unit_id <= 0) {
     json_error('INVALID_ID', 'ID gadget tidak valid', 422);
