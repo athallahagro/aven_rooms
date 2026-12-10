@@ -42,16 +42,6 @@
       </div>
     </section>
 
-    <nav aria-label="Filter kategori katalog">
-      <ul class="filter-kategori" id="category-filter">
-        <li><a href="#" class="aktif" data-category-id="">Semua</a></li>
-        <li><a href="#" data-category-id="1">iPhone</a></li>
-        <li><a href="#" data-category-id="2">iPad</a></li>
-        <li><a href="#" data-category-id="3">MacBook</a></li>
-        <li><a href="#" data-category-id="4">Android</a></li>
-        <li><a href="#" data-category-id="5">Laptop</a></li>
-      </ul>
-    </nav>
 
     <p id="katalog-status" class="text-center mt-4 text-muted">Memuat unit...</p>
 
@@ -61,6 +51,47 @@
       <button type="button" id="load-more-btn" class="btn btn-outline-secondary rounded-pill px-4">Muat Lebih Banyak</button>
     </div>
   </main>
+
+  <div class="toolbar-katalog">
+      <nav aria-label="Filter kategori katalog">
+        <ul class="filter-kategori" id="category-filter">
+          <li><a href="#" class="aktif" data-category-id="">Semua</a></li>
+          <li><a href="#" data-category-id="1">iPhone</a></li>
+          <li><a href="#" data-category-id="2">iPad</a></li>
+          <li><a href="#" data-category-id="3">MacBook</a></li>
+          <li><a href="#" data-category-id="4">Android</a></li>
+          <li><a href="#" data-category-id="5">Laptop</a></li>
+        </ul>
+      </nav>
+
+      <div class="urutkan-katalog">
+        <label for="sort-order">Urutkan:</label>
+        <select id="sort-order">
+          <option value="newest">Terbaru</option>
+          <option value="price_asc">Harga terendah</option>
+          <option value="price_desc">Harga tertinggi</option>
+        </select>
+      </div>
+    </div>
+
+    <p id="katalog-status" class="status-katalog" aria-live="polite">
+      Memuat unit...
+    </p>
+
+    <section
+      id="grid-katalog"
+      class="grid-katalog"
+      aria-label="Daftar unit"
+      aria-live="polite"
+    ></section>
+
+    <div id="load-more-wrap" class="load-more" hidden>
+      <button type="button" id="load-more-btn">
+        Muat Lebih Banyak
+      </button>
+    </div>
+  </main>
+
 
   <script src="../assets/js/katalog.js"></script>
 </body>

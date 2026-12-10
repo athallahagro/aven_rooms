@@ -70,8 +70,9 @@ body {
 
 .sp {
   max-width: 1120px;
-  height: 150px;
-  margin: 2px 100px;
+  min-height: 64px;
+  margin: 16px auto;
+  padding: 8px 24px;
 }
 
 .sp1 {
