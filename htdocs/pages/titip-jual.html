@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Titip jual – Aven Rooms</title>
+  <!-- TODO: sesuaikan dengan CSS buatan anggota 1 -->
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/pages.css">
+  <style>
+    /* Gaya khusus halaman ini. Anggota 1 boleh memindahkannya ke pages.css */
+    .page { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    .field { margin-bottom: 1rem; }
+    .field label { display: block; margin-bottom: .25rem; font-weight: 600; }
+    .field input, .field textarea { width: 100%; box-sizing: border-box; padding: .6rem; font: inherit; }
+    .field-error { color: #b3261e; margin: .25rem 0 0; min-height: 1.2em; }
+    .notice { padding: .75rem 1rem; margin: 1rem 0; border: 1px solid currentColor; }
+    .notice[hidden] { display: none; }
+    .notice.error { color: #b3261e; }
+    .notice.success { color: #1b6e3a; }
+    .consign-list { list-style: none; padding: 0; margin: 0; }
+    .consign-item { padding: 1rem 0; border-bottom: 1px solid #ddd; }
+    .consign-item h3 { margin: 0 0 .25rem; }
+    .consign-item p { margin: .15rem 0; }
+    .badge { display: inline-block; padding: .1rem .6rem; border: 1px solid currentColor; font-size: .875rem; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <h1>Titip jual device</h1>
+    <p>Isi data device yang mau kamu titipkan. Kami cek kondisinya, lalu menjualkannya untukmu.</p>
+
+    <form id="consign-form" novalidate>
+      <div class="field">
+        <label for="device_name">Nama device</label>
+        <input id="device_name" name="device_name" type="text" maxlength="120" required
+               placeholder="Contoh: iPhone 12 128GB">
+        <p class="field-error" data-for="device_name"></p>
+      </div>
+
+      <div class="field">
+        <label for="storage">Storage (opsional)</label>
+        <input id="storage" name="storage" type="text" maxlength="30" placeholder="Contoh: 128GB">
+        <p class="field-error" data-for="storage"></p>
+      </div>
+
+      <div class="field">
+        <label for="condition_desc">Kondisi device</label>
+        <textarea id="condition_desc" name="condition_desc" rows="4" required
+                  placeholder="Tulis jujur, termasuk minusnya. Contoh: battery health 85%, ada baret tipis di frame"></textarea>
+        <p class="field-error" data-for="condition_desc"></p>
+      </div>
+
+      <div class="field">
+        <label for="net_price">Harga bersih yang kamu mau (Rp)</label>
+        <input id="net_price" name="net_price" type="number" min="1" step="1" inputmode="numeric" required>
+        <p class="field-error" data-for="net_price"></p>
+      </div>
+
+      <div id="form-notice" class="notice" role="status" hidden></div>
+
+      <button id="submit-btn" type="submit">Ajukan titip jual</button>
+    </form>
+
+    <section aria-labelledby="list-title">
+      <h2 id="list-title">Titipan saya</h2>
+      <p id="list-state">Memuat titipan…</p>
+      <ul id="consign-list" class="consign-list"></ul>
+    </section>
+  </main>
+
+  <script>
+    // TODO: kalau endpoint ada di folder lain (misal /api/), ubah di sini
+    const API_BASE = '../api/';
+
+    const STATUS_LABEL = {
+      diajukan: 'Diajukan',
+      qc: 'Pengecekan QC',
+      dipasarkan: 'Dipasarkan',
+      terjual: 'Terjual',
+      dikembalikan: 'Dikembalikan'
+    };
+
+    const rupiah = (n) => 'Rp ' + Number(n).toLocaleString('id-ID');
+
+    // Format respon tim: sukses {data: ...}, gagal {error: {code, message, details}}
+    // body diisi -> POST JSON, kosong -> GET
+    async function api(path, body) {
+      const init = { credentials: 'same-origin' };
+      if (body !== undefined) {
+        init.method = 'POST';
+        init.headers = { 'Content-Type': 'application/json' };
+        init.body = JSON.stringify(body);
+      }
+      const res = await fetch(API_BASE + path, init);
+      let json = null;
+      try { json = await res.json(); } catch (e) { /* respon bukan JSON */ }
+      return { status: res.status, data: json && json.data, error: json && json.error };
+    }
+
+    // Semua teks dari server dimasukkan lewat textContent, bukan innerHTML (cegah XSS)
+    function el(tag, text, className) {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    const form = document.getElementById('consign-form');
+    const notice = document.getElementById('form-notice');
+    const submitBtn = document.getElementById('submit-btn');
+
+    function showNotice(type, message) {
+      notice.hidden = false;
+      notice.className = 'notice ' + type;
+      notice.textContent = message;
+    }
+
+    function clearErrors() {
+      notice.hidden = true;
+      form.querySelectorAll('.field-error').forEach((p) => { p.textContent = ''; });
+    }
+
+    function validateClient(values) {
+      const errors = {};
+      if (!values.device_name.trim()) errors.device_name = 'Nama device wajib diisi';
+      if (!values.condition_desc.trim()) errors.condition_desc = 'Deskripsi kondisi wajib diisi';
+      const price = Number(values.net_price);
+      if (!values.net_price || !Number.isInteger(price) || price < 1) {
+        errors.net_price = 'Harga bersih harus berupa angka lebih dari 0';
+      }
+      return errors;
+    }
+
+    function showFieldErrors(errors) {
+      Object.entries(errors).forEach(([field, message]) => {
+        const target = form.querySelector('[data-for="' + field + '"]');
+        if (target) target.textContent = message;
+      });
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      clearErrors();
+
+      const values = Object.fromEntries(new FormData(form).entries());
+      const errors = validateClient(values);
+      if (Object.keys(errors).length) {
+        showFieldErrors(errors);
+        return;
+      }
+
+      submitBtn.disabled = true;
+      try {
+        const { status, data, error } = await api('consignments/create.php', {
+          device_name: values.device_name,
+          storage: values.storage,
+          condition_desc: values.condition_desc,
+          net_price: Number(values.net_price)
+        });
+
+        if (status === 201 && data) {
+          showNotice('success',
+            'Pengajuan terkirim. Harga bersih ' + rupiah(data.net_price) +
+            ', biaya layanan ' + rupiah(data.service_fee) + '.');
+          form.reset();
+          loadList();
+        } else if (status === 422 && error && error.details) {
+          showFieldErrors(error.details);
+        } else if (status === 401) {
+          showNotice('error', 'Masuk dulu untuk mengajukan titip jual.');
+        } else {
+          showNotice('error', (error && error.message) || 'Pengajuan gagal dikirim. Coba lagi.');
+        }
+      } catch (e) {
+        showNotice('error', 'Tidak bisa terhubung ke server. Cek koneksi lalu coba lagi.');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    function renderItem(item) {
+      const li = el('li', undefined, 'consign-item');
+      const title = el('h3', item.device_name + (item.storage ? ' ' + item.storage : ''));
+      li.appendChild(title);
+      li.appendChild(el('span', STATUS_LABEL[item.status] || item.status, 'badge'));
+      li.appendChild(el('p', item.condition_desc));
+      li.appendChild(el('p', 'Harga bersih: ' + rupiah(item.net_price) +
+        ' · Biaya layanan: ' + rupiah(item.service_fee)));
+      const date = new Date(String(item.created_at).replace(' ', 'T'));
+      li.appendChild(el('p', 'Diajukan ' + date.toLocaleDateString('id-ID', {
+        day: 'numeric', month: 'long', year: 'numeric'
+      })));
+      return li;
+    }
+
+    async function loadList() {
+      const state = document.getElementById('list-state');
+      const list = document.getElementById('consign-list');
+      try {
+        const { status, data, error } = await api('consignments/mine.php');
+        if (status === 401) {
+          state.textContent = 'Masuk dulu untuk melihat titipanmu.';
+          return;
+        }
+        if (!Array.isArray(data)) {
+          throw new Error('HTTP ' + status + (error ? ' ' + error.code : ' respon bukan JSON dari server'));
+        }
+
+        list.replaceChildren();
+        if (data.length === 0) {
+          state.textContent = 'Belum ada titipan. Isi formulir di atas untuk mengajukan device pertamamu.';
+          return;
+        }
+        state.textContent = '';
+        data.forEach((item) => list.appendChild(renderItem(item)));
+      } catch (e) {
+        console.error('consignments/mine gagal:', e);
+        // Detail dalam kurung untuk debugging, hapus sebelum final
+        state.textContent = 'Titipan gagal dimuat (' + e.message + '). Muat ulang halaman untuk mencoba lagi.';
+      }
+    }
+
+    loadList();
+  </script>
+</body>
+</html>

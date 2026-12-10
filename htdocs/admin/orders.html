@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kelola order – Admin Aven Rooms</title>
+  <!-- TODO: sesuaikan dengan CSS buatan anggota 1 -->
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <style>
+    /* Gaya khusus halaman ini. Anggota 1 boleh memindahkannya ke admin.css */
+    .page { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-bottom: 1rem; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: .6rem .5rem; border-bottom: 1px solid #ddd; vertical-align: top; }
+    .badge { display: inline-block; padding: .1rem .6rem; border: 1px solid currentColor; font-size: .875rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .notice { padding: .75rem 1rem; margin: 1rem 0; border: 1px solid currentColor; }
+    .notice[hidden] { display: none; }
+    .notice.error { color: #b3261e; }
+    .notice.success { color: #1b6e3a; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <h1>Kelola order</h1>
+
+    <div class="toolbar">
+      <label for="status-filter">Tampilkan status</label>
+      <select id="status-filter">
+        <option value="">Semua</option>
+        <option value="menunggu">Menunggu</option>
+        <option value="dikonfirmasi">Dikonfirmasi</option>
+        <option value="selesai">Selesai</option>
+        <option value="dibatalkan">Dibatalkan</option>
+      </select>
+      <button id="refresh-btn" type="button">Muat ulang</button>
+    </div>
+
+    <div id="notice" class="notice" role="status" hidden></div>
+    <p id="state">Memuat order…</p>
+
+    <div class="table-wrap">
+      <table id="orders-table" hidden>
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Pembeli</th>
+            <th>Unit</th>
+            <th>Pembayaran</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="orders-body"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    // Halaman ini ada di folder admin/, jadi naik satu level ke root proyek.
+    // TODO: kalau endpoint ada di folder lain (misal /api/), ubah di sini, contoh '../api/'
+    const API_BASE = '../api/';
+
+    const STATUS_LABEL = {
+      menunggu: 'Menunggu',
+      dikonfirmasi: 'Dikonfirmasi',
+      selesai: 'Selesai',
+      dibatalkan: 'Dibatalkan'
+    };
+
+    // Tombol yang tampil per status, sesuai alur di admin/orders_update.php
+    const ACTIONS = {
+      menunggu:     [['dikonfirmasi', 'Konfirmasi'], ['dibatalkan', 'Batalkan']],
+      dikonfirmasi: [['selesai', 'Selesaikan'], ['dibatalkan', 'Batalkan']],
+      selesai:      [],
+      dibatalkan:   []
+    };
+
+    const rupiah = (n) => 'Rp ' + Number(n).toLocaleString('id-ID');
+
+    // Format respon tim: sukses {data: ...}, gagal {error: {code, message, details}}
+    // body diisi -> POST JSON, kosong -> GET
+    async function api(path, body) {
+      const init = { credentials: 'same-origin' };
+      if (body !== undefined) {
+        init.method = 'POST';
+        init.headers = { 'Content-Type': 'application/json' };
+        init.body = JSON.stringify(body);
+      }
+      const res = await fetch(API_BASE + path, init);
+      let json = null;
+      try { json = await res.json(); } catch (e) { /* respon bukan JSON */ }
+      return { status: res.status, data: json && json.data, error: json && json.error };
+    }
+
+    // Semua teks dari server dimasukkan lewat textContent, bukan innerHTML (cegah XSS)
+    function cell(...children) {
+      const td = document.createElement('td');
+      children.forEach((c) => td.appendChild(typeof c === 'string' ? document.createTextNode(c) : c));
+      return td;
+    }
+
+    function line(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div;
+    }
+
+    function formatDate(value) {
+      const d = new Date(String(value).replace(' ', 'T'));
+      return d.toLocaleString('id-ID', {
+        day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+    }
+
+    const notice = document.getElementById('notice');
+    function showNotice(type, message) {
+      notice.hidden = false;
+      notice.className = 'notice ' + type;
+      notice.textContent = message;
+    }
+
+    function paymentCell(order) {
+      if (order.payment_method === 'cod') {
+        return cell(
+          line('COD'),
+          line(order.cod_date ? formatDate(order.cod_date) : '-'),
+          line(order.cod_location || '-')
+        );
+      }
+      return cell(line('Rekber'));
+    }
+
+    function actionCell(order) {
+      const wrap = document.createElement('div');
+      wrap.className = 'actions';
+      (ACTIONS[order.status] || []).forEach(([newStatus, label]) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = label;
+        btn.addEventListener('click', () => changeStatus(order, newStatus, label, btn));
+        wrap.appendChild(btn);
+      });
+      return cell(wrap);
+    }
+
+    async function changeStatus(order, newStatus, label, btn) {
+      // Selesaikan dan Batalkan mengubah status unit, jadi minta konfirmasi dulu
+      if (newStatus !== 'dikonfirmasi') {
+        const ok = confirm(label + ' order #' + order.id + ' (' + order.unit_name + ')?');
+        if (!ok) return;
+      }
+
+      btn.disabled = true;
+      try {
+        const { status, data, error } = await api('admin/orders_update.php', {
+          order_id: order.id,
+          status: newStatus
+        });
+        if (status === 200 && data) {
+          showNotice('success', 'Order #' + order.id + ' diubah menjadi ' + STATUS_LABEL[newStatus] + '.');
+          loadOrders(false);
+        } else {
+          showNotice('error', (error && error.message) || 'Status order gagal diubah. Coba lagi.');
+          btn.disabled = false;
+        }
+      } catch (e) {
+        showNotice('error', 'Tidak bisa terhubung ke server. Cek koneksi lalu coba lagi.');
+        btn.disabled = false;
+      }
+    }
+
+    function renderRow(order) {
+      const tr = document.createElement('tr');
+
+      tr.appendChild(cell(line('#' + order.id), line(formatDate(order.created_at))));
+      tr.appendChild(cell(line(order.buyer_name), line(order.buyer_phone || '-')));
+      tr.appendChild(cell(line(order.unit_name), line(rupiah(order.unit_price))));
+      tr.appendChild(paymentCell(order));
+
+      const badge = document.createElement('span');
+      badge.className = 'badge';
+      badge.textContent = STATUS_LABEL[order.status] || order.status;
+      tr.appendChild(cell(badge));
+
+      tr.appendChild(actionCell(order));
+      return tr;
+    }
+
+    async function loadOrders(clearNotice = true) {
+      const state = document.getElementById('state');
+      const table = document.getElementById('orders-table');
+      const body = document.getElementById('orders-body');
+      const filter = document.getElementById('status-filter').value;
+
+      if (clearNotice) notice.hidden = true;
+      state.textContent = 'Memuat order…';
+
+      try {
+        const query = filter ? '?status=' + encodeURIComponent(filter) : '';
+        const { status, data, error } = await api('admin/orders_list.php' + query);
+
+        if (status === 401 || status === 403) {
+          table.hidden = true;
+          state.textContent = 'Halaman ini khusus admin. Masuk dengan akun admin untuk melanjutkan.';
+          return;
+        }
+        if (!Array.isArray(data)) {
+          throw new Error('HTTP ' + status + (error ? ' ' + error.code : ' respon bukan JSON dari server'));
+        }
+
+        body.replaceChildren();
+        if (data.length === 0) {
+          table.hidden = true;
+          state.textContent = filter
+            ? 'Tidak ada order dengan status ini.'
+            : 'Belum ada order masuk.';
+          return;
+        }
+
+        state.textContent = '';
+        table.hidden = false;
+        data.forEach((order) => body.appendChild(renderRow(order)));
+      } catch (e) {
+        table.hidden = true;
+        console.error('orders_list gagal:', e);
+        // Detail dalam kurung untuk debugging, hapus sebelum final
+        state.textContent = 'Order gagal dimuat (' + e.message + '). Klik Muat ulang untuk mencoba lagi.';
+      }
+    }
+
+    document.getElementById('status-filter').addEventListener('change', () => loadOrders());
+    document.getElementById('refresh-btn').addEventListener('click', () => loadOrders());
+    loadOrders();
+  </script>
+</body>
+</html>

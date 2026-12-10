@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelola Unit - Aven Rooms Admin</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/components.css">
+  <link rel="stylesheet" href="../../assets/css/admin.css">
+</head>
+<body>
+
+  <div class="admin-shell">
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <a href="index.html" class="admin-brand-title">Aven Rooms Admin</a>
+      </div>
+
+      <nav class="admin-nav" aria-label="Menu Admin">
+        <a href="index.html" class="admin-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </a>
+        <a href="units.html" class="admin-nav-link is-active">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          Unit
+        </a>
+        <a href="requests.html" class="admin-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Request
+        </a>
+        <a href="orders.html" class="admin-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+          Pesanan
+        </a>
+        <a href="transaksi.html" class="admin-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Transaksi
+        </a>
+        <a href="#" id="logout-btn" class="admin-nav-link admin-nav-logout">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Keluar
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Konten Utama -->
+    <main class="admin-main">
+      <header class="admin-header admin-header-row">
+        <div>
+          <h1 class="admin-title">Kelola Unit</h1>
+          <p class="admin-subtitle">Daftar seluruh unit gadget ready stock, terbooking, dan terjual.</p>
+        </div>
+        <a href="unit-form.html" class="btn btn-primary">Tambah Unit</a>
+      </header>
+
+      <div id="alert-box" class="alert" role="alert"></div>
+
+      <section class="admin-section">
+        <div class="admin-toolbar">
+          <input type="search" id="search-unit" class="admin-search-input" placeholder="Cari nama perangkat atau spesifikasi...">
+          <select id="filter-status" class="form-input" style="max-width: 200px; height: 44px;">
+            <option value="">Semua Status</option>
+            <option value="ready">Ready Stock</option>
+            <option value="booked">Booked</option>
+            <option value="sold">Terjual</option>
+          </select>
+        </div>
+
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Perangkat</th>
+                <th>Kategori</th>
+                <th>Kelengkapan & BH</th>
+                <th>Harga</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="units-table-body">
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="delete-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h2 id="modal-title" class="modal-title">Hapus Unit Ini?</h2>
+      <p id="modal-desc" class="modal-body">Unit yang dihapus tidak akan tampil lagi di katalog pelanggan.</p>
+      <div class="modal-actions">
+        <button type="button" id="cancel-delete-btn" class="btn btn-secondary">Batal</button>
+        <button type="button" id="confirm-delete-btn" class="btn btn-primary" style="background-color: var(--color-error);">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let unitsData = [
+      { id: 1, name: 'iPhone 13 128GB', category: 'iPhone', condition: 'BH 87% · Fullset · Eks iBox', price: 5200000, status: 'ready' },
+      { id: 2, name: 'iPad Gen 9 64GB Wi-Fi', category: 'iPad', condition: 'Fullset · Mulus', price: 3800000, status: 'ready' },
+      { id: 3, name: 'MacBook Air M1 8/256GB', category: 'MacBook', condition: 'BH 91% · Eks iBox', price: 8400000, status: 'booked' }
+    ];
+
+    let unitIdToDelete = null;
+
+    const tableBody = document.getElementById('units-table-body');
+    const searchInput = document.getElementById('search-unit');
+    const statusFilter = document.getElementById('filter-status');
+    const deleteModal = document.getElementById('delete-modal');
+    const modalDesc = document.getElementById('modal-desc');
+    const alertBox = document.getElementById('alert-box');
+
+    function formatRupiah(angka) {
+      return 'Rp ' + Number(angka).toLocaleString('id-ID');
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'ready') return '<span class="badge badge-success">Ready</span>';
+      if (status === 'booked') return '<span class="badge badge-warning">Booked</span>';
+      return '<span class="badge">Terjual</span>';
+    }
+
+    function renderTable() {
+      const keyword = searchInput.value.toLowerCase().trim();
+      const selectedStatus = statusFilter.value;
+
+      const filtered = unitsData.filter((unit) => {
+        const matchKeyword = unit.name.toLowerCase().includes(keyword) || unit.condition.toLowerCase().includes(keyword);
+        const matchStatus = !selectedStatus || unit.status === selectedStatus;
+        return matchKeyword && matchStatus;
+      });
+
+      if (filtered.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="6" style="text-align:center; color: var(--color-text-muted); padding: 24px;">Tidak ada unit yang sesuai dengan pencarian.</td></tr>';
+        return;
+      }
+
+      tableBody.innerHTML = filtered.map((unit) => `
+        <tr>
+          <td><strong>${unit.name}</strong></td>
+          <td>${unit.category}</td>
+          <td>${unit.condition}</td>
+          <td><strong>${formatRupiah(unit.price)}</strong></td>
+          <td>${getStatusBadge(unit.status)}</td>
+          <td>
+            <div class="table-actions">
+              <a href="unit-form.html?id=${unit.id}" class="table-action-link">Ubah</a>
+              <button type="button" class="btn-text-danger" onclick="openDeleteModal(${unit.id}, '${unit.name}')">Hapus</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function loadUnitsFromApi() {
+      try {
+        const res = await fetch('../../api/units/list.php?limit=50');
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json.data && Array.isArray(json.data.items)) {
+          unitsData = json.data.items.map((item) => ({
+            id: item.id,
+            name: item.name || item.device_name,
+            category: item.category_name || 'Gadget',
+            condition: `${item.battery_health ? 'BH ' + item.battery_health + '% · ' : ''}${item.completeness || 'Siap pakai'}`,
+            price: item.price,
+            status: item.status || 'ready'
+          }));
+          renderTable();
+        }
+      } catch (err) {
+        console.error('Gagal memuat data unit:', err);
+      }
+    }
+
+    function openDeleteModal(id, name) {
+      unitIdToDelete = id;
+      modalDesc.textContent = `Apakah kamu yakin ingin menghapus "${name}"? Data yang dihapus tidak dapat dikembalikan.`;
+      deleteModal.classList.add('is-open');
+    }
+
+    function closeDeleteModal() {
+      unitIdToDelete = null;
+      deleteModal.classList.remove('is-open');
+    }
+
+    document.getElementById('cancel-delete-btn').addEventListener('click', closeDeleteModal);
+
+    document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+      if (unitIdToDelete === null) return;
+      unitsData = unitsData.filter((u) => u.id !== unitIdToDelete);
+      renderTable();
+      closeDeleteModal();
+
+      alertBox.className = 'alert alert-success is-visible';
+      alertBox.textContent = 'Unit berhasil dihapus dari daftar.';
+      setTimeout(() => { alertBox.className = 'alert'; }, 3000);
+    });
+
+    searchInput.addEventListener('input', renderTable);
+    statusFilter.addEventListener('change', renderTable);
+
+    document.getElementById('logout-btn').addEventListener('click', async (event) => {
+      event.preventDefault();
+      try {
+        await fetch('../../api/auth/logout.php', { method: 'POST' });
+      } finally {
+        window.location.href = '../login.html';
+      }
+    });
+
+    renderTable();
+    loadUnitsFromApi();
+  </script>
+</body>
+</html>
