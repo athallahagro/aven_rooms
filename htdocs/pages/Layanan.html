@@ -1,0 +1,311 @@
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="../assets/css/layanan.css">
+    <title>Layanan</title>
+  </head>
+
+  <body>
+    <header class="header">
+      <nav class="navbarInti">
+        <a class="brand" href="#">
+        <img class="logo" src="../assets/img/logo%20aven.png">
+        <span>Aven Rooms</span>
+        </a>
+
+        <ul class="navlist">
+          <li><a href="beranda.html">Beranda</a></li>
+          <li><a href="katalog.html">Katalog</a></li>
+          <li><a href="Layanan.html">Layanan</a></li>
+          <li><a href="#">Aktivitas</a></li>
+          <li><a href="profil.html">Profil</a></li>
+        </ul>
+
+        <a class="btnMasuk" href="login.html">Masuk</a>
+      </nav>
+    </header>
+
+    <section class="se1">
+      <h1>Layanan Aven Rooms</h1>
+      <span>Pilih layanan sesuai kebutuhan anda. titipkan gadget anda untuk dijualkan oleh admin, <br> atau meminta tim kami mencarikan unit impian sesuai budget</span>
+    </section>
+
+    <section class="layanan">
+        <a class="kartu-layanan" href="#form-titip">
+          <span class="ikon-layanan">
+            <img src="../assets/img/tag.png" alt="">
+          </span>
+          <div>
+            <h3>Titip Jual</h3>
+            <p>Dijualkan admin dengan laporan QC transparan dan harga terbaik.</p>
+          </div>
+        </a>
+
+        <a class="kartu-layanan" href="#form-cari">
+          <span class="ikon-layanan">
+            <img src="../assets/img/magnifying-glass.png" alt="">
+          </span>
+          <div>
+            <h3>Cari Device</h3>
+            <p>Tinggal request tipe dan budget, tim kami carikan hingga siap COD.</p>
+          </div>
+        </a>
+    </section>
+
+    <section id="form-titip" class="form-layanan" hidden>
+      <div class="card">
+        <div class="card-body p-4">
+          <h2 class="h5 mb-1">Form Titip Jual</h2>
+          <p class="text-muted small mb-3">
+            Isi kondisi unit agar proses QC lebih cepat.
+          </p>
+
+          <form id="formTitipJual">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="namaInstagram" class="form-label">Nama / Username IG</label>
+                <input
+                  id="namaInstagram"
+                  name="nama_instagram"
+                  type="text"
+                  class="form-control"
+                  placeholder="ex: Aven / @avenrooms"
+                  required>
+              </div>
+
+              <div class="col-md-6">
+                <label for="whatsapp" class="form-label">No. WhatsApp Aktif</label>
+                <input
+                  id="whatsapp"
+                  name="whatsapp"
+                  type="tel"
+                  class="form-control"
+                  placeholder="ex: 0812-3456-7890"
+                  required>
+              </div>
+
+              <div class="col-12">
+                <label for="tipeGadget" class="form-label">Tipe &amp; Varian Gadget</label>
+                <input
+                  id="tipeGadget"
+                  name="tipe_gadget"
+                  type="text"
+                  class="form-control"
+                  placeholder="ex: iPhone 15 Pro 128GB Natural Titanium"
+                  required
+                >
+              </div>
+
+              <div class="col-md-6">
+                <label for="garansiImei" class="form-label">Jenis Garansi / IMEI</label>
+                <select id="garansiImei" name="garansi_imei" class="form-select" required>
+                  <option value="">Pilih jenis</option>
+                  <option>Resmi iBox</option>
+                  <option>SEIN</option>
+                  <option>Inter Kemenperin</option>
+                  <option>Wi-Fi Only</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label for="batteryHealth" class="form-label">Battery Health (khusus Apple)</label>
+                <input
+                  id="batteryHealth"
+                  name="battery_health"
+                  type="text"
+                  class="form-control"
+                  placeholder="ex: 87%"
+                >
+              </div>
+
+              <div class="col-12">
+                <label for="kondisiGadget" class="form-label">Kondisi Fisik &amp; Fungsi</label>
+                <textarea
+                  id="kondisiGadget"
+                  name="kondisi_gadget"
+                  class="form-control"
+                  rows="3"
+                  placeholder="Jelaskan kondisi fisik, fungsi, dan minus perangkat dengan jujur."
+                  required></textarea>
+              </div>
+
+              <div class="col-md-6">
+                <label for="riwayatServis" class="form-label">Riwayat Servis / Ganti Part</label>
+                <select id="riwayatServis" name="riwayat_servis" class="form-select" required>
+                  <option value="">Pilih jawaban</option>
+                  <option>Belum pernah</option>
+                  <option>Pernah</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label for="kelengkapan" class="form-label">Kelengkapan</label>
+                <select id="kelengkapan" name="kelengkapan" class="form-select" required>
+                  <option value="">Pilih kelengkapan</option>
+                  <option>Fullset (Dus + Kabel/Charger)</option>
+                  <option>Fullset (Dus saja)</option>
+                  <option>Unit + Kabel/Charger</option>
+                  <option>Unit Only</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label for="hargaHarapan" class="form-label">Harga Jual yang Diinginkan (Nett)</label>
+                <div class="input-group">
+                  <span class="input-group-text">Rp</span>
+                  <input
+                    id="hargaHarapan"
+                    name="harga_harapan"
+                    type="number"
+                    min="0"
+                    step="1000"
+                    class="form-control"
+                    placeholder="Contoh: 5000000"
+                    required>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="lokasiUnit" class="form-label">Lokasi Unit Saat Ini</label>
+                <select id="lokasiUnit" name="lokasi_unit" class="form-select" required>
+                  <option value="">Pilih lokasi</option>
+                  <option>Jakarta</option>
+                  <option>Depok</option>
+                  <option>Tangerang</option>
+                  <option>Bekasi</option>
+                </select>
+              </div>
+
+              <div class="col-12">
+                <button type="submit" class="btn btn-primary w-100">
+                  Ajukan Titip Jual
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="form-cari" class="form-layanan" hidden>
+      <div class="card">
+        <div class="card-body p-4">
+          <h2 class="h5 mb-1">Form Jasa Cari Gadget</h2>
+          <p class="text-muted small mb-3">Isi kebutuhan gadget yang kamu cari.</p>
+
+          <form id="formCariDevice">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="namaInstagramCari" class="form-label">Nama / Username IG</label>
+                <input
+                  id="namaInstagramCari"
+                  name="nama_instagram"
+                  type="text"
+                  class="form-control"
+                  placeholder="ex: Aven / @avenrooms"
+                  required>
+              </div>
+
+              <div class="col-md-6">
+                <label for="whatsappCari" class="form-label">No. WhatsApp Aktif</label>
+                <input
+                  id="whatsappCari"
+                  name="whatsapp"
+                  type="tel"
+                  class="form-control"
+                  placeholder="ex: 0812-3456-7890"
+                  required>
+              </div>
+
+              <div class="col-12">
+                <label for="tipeGadgetCari" class="form-label">Tipe Gadget yang Dicari</label>
+                <input
+                  id="tipeGadgetCari"
+                  name="tipe_gadget"
+                  type="text"
+                  class="form-control"
+                  placeholder="ex: iPhone 15 Pro / Samsung S23 / iPad Gen 9"
+                  required>
+              </div>
+
+              <div class="col-md-6">
+                <label for="kapasitasWarna" class="form-label">Kapasitas &amp; Warna</label>
+                <input
+                  id="kapasitasWarna"
+                  name="kapasitas_warna"
+                  type="text"
+                  class="form-control"
+                  placeholder="ex: 128GB / Natural Titanium / Bebas"
+                  required>
+              </div>
+
+              <div class="col-md-6">
+                <label for="varianGaransi" class="form-label">Varian / Garansi</label>
+                <select id="varianGaransi" name="varian_garansi" class="form-select" required>
+                  <option value="">Pilih varian / garansi</option>
+                  <option>Resmi iBox</option>
+                  <option>SEIN</option>
+                  <option>Inter Kemenperin</option>
+                  <option>Bebas</option>
+                </select>
+              </div>
+
+              <div class="col-12">
+                <label for="kondisiDiinginkan" class="form-label">Kondisi yang Diinginkan</label>
+                <textarea
+                  id="kondisiDiinginkan"
+                  name="kondisi_diinginkan"
+                  class="form-control"
+                  rows="3"
+                  placeholder="ex: Mulus no minus / BH minimal 85% / Fullset atau Unit Only"
+                  required></textarea>
+              </div>
+
+              <div class="col-md-6">
+                <label for="budgetMaksimal" class="form-label">Budget Maksimal</label>
+                <div class="input-group">
+                  <span class="input-group-text">Rp</span>
+                  <input
+                    id="budgetMaksimal"
+                    name="budget_maksimal"
+                    type="number"
+                    min="0"
+                    step="1000"
+                    class="form-control"
+                    placeholder="ex: 8000000"
+                    required>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="metodeTransaksi" class="form-label">Metode Transaksi</label>
+                <select id="metodeTransaksi" name="metode_transaksi" class="form-select" required>
+                  <option value="">Pilih metode</option>
+                  <option>COD Jakarta &amp; sekitarnya</option>
+                  <option>Rekber Tokopedia</option>
+                  <option>Rekber Shopee</option>
+                </select>
+              </div>
+
+              <div class="col-12">
+                <label for="targetWaktu" class="form-label">Target Waktu Pakai</label>
+                <select id="targetWaktu" name="target_waktu" class="form-select" required>
+                  <option value="">Pilih target waktu</option>
+                  <option>Segera</option>
+                  <option>Santai menunggu unit terbaik</option>
+                </select>
+              </div>
+
+              <div class="col-12">
+                <button type="submit" class="btn btn-primary w-100">Ajukan Pencarian</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+    <script src="../assets/js/layanan.js"></script>
+  </body>
+</html>
