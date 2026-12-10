@@ -16,6 +16,14 @@ if ($name === '' || $email === '' || $password === '') {
     json_error('VALIDATION_ERROR', 'Nama, email, dan password wajib diisi', 422);
 }
 
+if (
+    mb_strlen($name, 'UTF-8') > 100 ||
+    mb_strlen($email, 'UTF-8') > 150 ||
+    mb_strlen($phone, 'UTF-8') > 20
+) {
+    json_error('VALIDATION_ERROR', 'Nama, email, atau nomor telepon terlalu panjang', 422);
+}
+
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     json_error('INVALID_EMAIL', 'Format email tidak valid', 422);
 }

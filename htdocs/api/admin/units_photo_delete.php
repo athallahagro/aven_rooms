@@ -34,6 +34,12 @@ if (!$photo) {
     json_error('PHOTO_NOT_FOUND', 'Foto tidak ditemukan', 404);
 }
 
+$filename = basename($photo['file_path']);
+
+if (!preg_match('/\A[a-f0-9]{32}\.(jpg|png|webp|mp4|webm)\z/i', $filename)) {
+    json_error('INVALID_FILE_PATH', 'Path media tidak valid', 500);
+}
+
 // Hapus data dari database
 $stmt = $pdo->prepare(
     "DELETE FROM unit_photos WHERE id = ?"
@@ -42,7 +48,7 @@ $stmt = $pdo->prepare(
 $stmt->execute([$id]);
 
 // Hapus file dari folder uploads
-$file_path = __DIR__ . '/../../' . $photo['file_path'];
+$file_path = __DIR__ . '/../../uploads/units/' . $filename;
 
 if (is_file($file_path)) {
     unlink($file_path);
