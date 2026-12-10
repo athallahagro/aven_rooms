@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Admin - Aven Rooms</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/components.css">
+  <link rel="stylesheet" href="../../assets/css/admin.css">
+</head>
+<body>
+
+  <div class="admin-shell">
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <a href="index.html" class="admin-brand-title">Aven Rooms Admin</a>
+      </div>
+
+      <nav class="admin-nav" aria-label="Menu Admin">
+        <a href="index.html" class="admin-nav-link is-active">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </a>
+        <a href="units.html" class="admin-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          Unit
+        </a>
+        <a href="requests.html" class="admin-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Request
+        </a>
+        <a href="orders.html" class="admin-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+          Pesanan
+        </a>
+        <a href="transaksi.html" class="admin-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Transaksi
+        </a>
+        <a href="#" id="logout-btn" class="admin-nav-link admin-nav-logout">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Keluar
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Konten Utama -->
+    <main class="admin-main">
+      <header class="admin-header">
+        <h1 class="admin-title">Ringkasan Operasional</h1>
+        <p class="admin-subtitle">Pantau stok unit, request pencarian device, pesanan aktif, dan total transaksi.</p>
+      </header>
+
+      <section class="stat-grid" aria-label="Ringkasan Data">
+        <article class="stat-card">
+          <span class="stat-label">Unit Ready Stock</span>
+          <strong class="stat-value" id="stat-units">12</strong>
+          <span class="stat-note">Siap dijual di katalog</span>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-label">Request Cari Device</span>
+          <strong class="stat-value" id="stat-requests">4</strong>
+          <span class="stat-note">Perlu dicarikan atau QC</span>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-label">Pesanan & Titip Jual</span>
+          <strong class="stat-value" id="stat-orders">3</strong>
+          <span class="stat-note">Menunggu jadwal COD</span>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-label">Pendapatan Bulan Ini</span>
+          <strong class="stat-value" id="stat-revenue">Rp 18.400.000</strong>
+          <span class="stat-note">Dari unit terjual & komisi</span>
+        </article>
+      </section>
+
+      <section class="admin-section">
+        <div class="admin-section-header">
+          <h2 class="admin-section-title">Request Pencarian Terbaru</h2>
+          <a href="requests.html" class="table-action-link">Lihat semua</a>
+        </div>
+
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Pelanggan</th>
+                <th>Perangkat Dicari</th>
+                <th>Budget Maksimal</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="recent-requests-body">
+              <tr>
+                <td>Evan Adji</td>
+                <td>iPhone 13 128GB (Eks iBox)</td>
+                <td>Rp 5.500.000</td>
+                <td><span class="badge badge-warning">Sedang dicari</span></td>
+                <td><a href="requests.html" class="table-action-link">Ubah Status</a></td>
+              </tr>
+              <tr>
+                <td>Bu Agis</td>
+                <td>iPad Gen 9 64GB Wi-Fi</td>
+                <td>Rp 4.000.000</td>
+                <td><span class="badge badge-primary">Proses QC</span></td>
+                <td><a href="requests.html" class="table-action-link">Ubah Status</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="admin-section">
+        <div class="admin-section-header">
+          <h2 class="admin-section-title">Stok Unit Terbaru</h2>
+          <a href="units.html" class="table-action-link">Kelola unit</a>
+        </div>
+
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Nama Unit</th>
+                <th>Kondisi / BH</th>
+                <th>Harga</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="recent-units-body">
+              <tr>
+                <td>iPhone 13 128GB</td>
+                <td>BH 87% · Fullset</td>
+                <td>Rp 5.200.000</td>
+                <td><span class="badge badge-success">Ready</span></td>
+                <td><a href="unit-form.html?id=1" class="table-action-link">Ubah</a></td>
+              </tr>
+              <tr>
+                <td>MacBook Air M1 8/256GB</td>
+                <td>BH 91% · Eks iBox</td>
+                <td>Rp 8.400.000</td>
+                <td><span class="badge badge-success">Ready</span></td>
+                <td><a href="unit-form.html?id=2" class="table-action-link">Ubah</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // sesi cek admin
+    async function checkAdminSession() {
+      try {
+        const res = await fetch('../../api/auth/me.php');
+        if (res.status === 401 || res.status === 403) {
+          window.location.href = '../login.html';
+          return;
+        }
+        const json = await res.json();
+        if (json.data && json.data.role !== 'admin') {
+          window.location.href = '../../index.html';
+        }
+      } catch (err) {
+        console.error('Gagal cek sesi admin:', err);
+      }
+    }
+
+    // fungsi logout
+    document.getElementById('logout-btn').addEventListener('click', async (event) => {
+      event.preventDefault();
+      try {
+        await fetch('../../api/auth/logout.php', { method: 'POST' });
+      } finally {
+        window.location.href = '../login.html';
+      }
+    });
+
+  </script>
+</body>
+</html>
