@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelola Pesanan - Aven Rooms Admin</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/components.css">
+  <link rel="stylesheet" href="../../assets/css/admin.css">
+</head>
+<body>
+
+  <div class="admin-shell">
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <a href="index.html" class="admin-brand-title">Aven Rooms Admin</a>
+      </div>
+
+      <nav class="admin-nav" aria-label="Menu Admin">
+        <a href="index.html" class="admin-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </a>
+        <a href="units.html" class="admin-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          Unit
+        </a>
+        <a href="requests.html" class="admin-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Request
+        </a>
+        <a href="orders.html" class="admin-nav-link is-active">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+          Pesanan
+        </a>
+        <a href="transaksi.html" class="admin-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Transaksi
+        </a>
+        <a href="#" id="logout-btn" class="admin-nav-link admin-nav-logout">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Keluar
+        </a>
+      </nav>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-header">
+        <h1 class="admin-title">Kelola Pesanan</h1>
+        <p class="admin-subtitle">Konfirmasi pesanan unit, atur jadwal COD atau rekber, dan tandai pesanan yang sudah selesai.</p>
+      </header>
+
+      <div id="alert-box" class="alert" role="alert"></div>
+
+      <section class="admin-section">
+        <div class="admin-toolbar">
+          <input type="search" id="search-order" class="admin-search-input" placeholder="Cari nama pelanggan atau unit...">
+          <select id="filter-status" class="form-input" style="max-width: 220px; height: 44px;">
+            <option value="">Semua Status</option>
+            <option value="menunggu">Menunggu</option>
+            <option value="dikonfirmasi">Dikonfirmasi</option>
+            <option value="selesai">Selesai</option>
+            <option value="dibatalkan">Dibatalkan</option>
+          </select>
+        </div>
+
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Pelanggan</th>
+                <th>Unit</th>
+                <th>Pembayaran</th>
+                <th>Jadwal / Lokasi COD</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="orders-table-body">
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="status-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="status-modal-title">
+    <div class="modal-card" style="max-width: 480px;">
+      <h2 id="status-modal-title" class="modal-title">Ubah Status Pesanan</h2>
+      <p id="status-modal-desc" class="modal-body" style="margin-bottom: var(--space-md);"></p>
+
+      <form id="status-form" novalidate>
+        <div class="form-group">
+          <label for="next-status" class="form-label">Status Berikutnya</label>
+          <select id="next-status" name="status" class="form-input" required></select>
+          <span class="form-helper">Status hanya dapat maju satu tahap atau dibatalkan.</span>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="cancel-status-btn" class="btn btn-secondary">Batal</button>
+          <button type="submit" id="save-status-btn" class="btn btn-primary">Simpan Status</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let ordersData = [
+      { id: 201, customer_name: 'Evan Adji', phone: '081234567890', unit_name: 'iPhone 13 128GB', price: 5200000, payment_method: 'cod', cod_date: '2026-12-12T15:00:00', cod_location: 'Stasiun Bekasi', status: 'menunggu' },
+      { id: 202, customer_name: 'Bu Agis', phone: '081298765432', unit_name: 'iPad Gen 9 64GB Wi-Fi', price: 3800000, payment_method: 'rekber', cod_date: null, cod_location: null, status: 'dikonfirmasi' },
+      { id: 203, customer_name: 'Gibran', phone: '085711223344', unit_name: 'MacBook Air M1 8/256GB', price: 8400000, payment_method: 'cod', cod_date: '2026-12-08T10:00:00', cod_location: 'Summarecon Mall Bekasi', status: 'selesai' }
+    ];
+
+    const statusLabels = {
+      menunggu: { text: 'Menunggu', badgeClass: 'badge badge-warning' },
+      dikonfirmasi: { text: 'Dikonfirmasi', badgeClass: 'badge badge-primary' },
+      selesai: { text: 'Selesai', badgeClass: 'badge badge-success' },
+      dibatalkan: { text: 'Dibatalkan', badgeClass: 'badge' }
+    };
+
+    const allowedTransitions = {
+      menunggu: ['dikonfirmasi', 'dibatalkan'],
+      dikonfirmasi: ['selesai', 'dibatalkan'],
+      selesai: [],
+      dibatalkan: []
+    };
+
+    let activeOrderId = null;
+
+    const tableBody = document.getElementById('orders-table-body');
+    const searchInput = document.getElementById('search-order');
+    const statusFilter = document.getElementById('filter-status');
+    const statusModal = document.getElementById('status-modal');
+    const nextStatusSelect = document.getElementById('next-status');
+    const alertBox = document.getElementById('alert-box');
+    const saveStatusBtn = document.getElementById('save-status-btn');
+
+    function formatRupiah(angka) {
+      return 'Rp ' + Number(angka).toLocaleString('id-ID');
+    }
+
+    function formatDate(value) {
+      if (!value) return '-';
+      const d = new Date(value);
+      if (isNaN(d)) return value;
+      return d.toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function renderTable() {
+      const keyword = searchInput.value.toLowerCase().trim();
+      const selectedStatus = statusFilter.value;
+
+      const filtered = ordersData.filter((order) => {
+        const matchKeyword =
+          order.customer_name.toLowerCase().includes(keyword) ||
+          order.unit_name.toLowerCase().includes(keyword);
+        const matchStatus = !selectedStatus || order.status === selectedStatus;
+        return matchKeyword && matchStatus;
+      });
+
+      if (filtered.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="6" style="text-align:center; color: var(--color-text-muted); padding: 24px;">Tidak ada pesanan yang sesuai dengan filter.</td></tr>';
+        return;
+      }
+
+      tableBody.innerHTML = filtered.map((order) => {
+        const meta = statusLabels[order.status] || { text: order.status, badgeClass: 'badge' };
+        const canUpdate = (allowedTransitions[order.status] || []).length > 0;
+        const schedule = order.payment_method === 'cod'
+          ? `${formatDate(order.cod_date)}<br><span style="font-size: var(--text-caption); color: var(--color-text-muted);">${order.cod_location || '-'}</span>`
+          : '<span style="color: var(--color-text-muted);">-</span>';
+
+        return `
+          <tr>
+            <td>
+              <strong>${order.customer_name}</strong><br>
+              <span style="font-size: var(--text-caption); color: var(--color-text-muted);">${order.phone}</span>
+            </td>
+            <td>
+              <strong>${order.unit_name}</strong><br>
+              <span style="font-size: var(--text-caption); color: var(--color-text-muted);">${formatRupiah(order.price)}</span>
+            </td>
+            <td>${order.payment_method === 'cod' ? 'COD' : 'Rekber'}</td>
+            <td>${schedule}</td>
+            <td><span class="${meta.badgeClass}">${meta.text}</span></td>
+            <td>
+              ${canUpdate
+                ? `<button type="button" class="table-action-link" style="background:none; border:none; cursor:pointer; font-family:inherit;" onclick="openStatusModal(${order.id})">Ubah Status</button>`
+                : `<span style="font-size: var(--text-caption); color: var(--color-text-muted);">Final</span>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openStatusModal(id) {
+      const order = ordersData.find((o) => o.id === id);
+      if (!order) return;
+
+      activeOrderId = id;
+      document.getElementById('status-modal-desc').textContent =
+        `Pesanan #${order.id}: ${order.unit_name} untuk ${order.customer_name} (Status saat ini: ${statusLabels[order.status]?.text || order.status}).`;
+
+      const nextOptions = allowedTransitions[order.status] || [];
+      nextStatusSelect.innerHTML = nextOptions.map((st) => `
+        <option value="${st}">${statusLabels[st]?.text || st}</option>
+      `).join('');
+
+      statusModal.classList.add('is-open');
+    }
+
+    function closeStatusModal() {
+      activeOrderId = null;
+      statusModal.classList.remove('is-open');
+    }
+
+    document.getElementById('cancel-status-btn').addEventListener('click', closeStatusModal);
+
+    document.getElementById('status-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const newStatus = nextStatusSelect.value;
+      if (!newStatus) return;
+
+      saveStatusBtn.disabled = true;
+      saveStatusBtn.textContent = 'Menyimpan...';
+
+      try {
+        const res = await fetch('../../api/admin/orders_update.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: activeOrderId, status: newStatus })
+        });
+
+        if (res.ok) {
+          const text = await res.text();
+          const json = text ? JSON.parse(text) : {};
+          if (json.error) {
+            alertBox.className = 'alert alert-error is-visible';
+            alertBox.textContent = json.error.message || 'Gagal memperbarui status pesanan.';
+            closeStatusModal();
+            return;
+          }
+        }
+      } catch (err) {
+        console.error('Gagal update status pesanan:', err);
+      } finally {
+        saveStatusBtn.disabled = false;
+        saveStatusBtn.textContent = 'Simpan Status';
+      }
+
+      const targetIndex = ordersData.findIndex((o) => o.id === activeOrderId);
+      if (targetIndex !== -1) {
+        ordersData[targetIndex].status = newStatus;
+      }
+
+      renderTable();
+      closeStatusModal();
+
+      alertBox.className = 'alert alert-success is-visible';
+      alertBox.textContent = `Status pesanan berhasil diubah menjadi "${statusLabels[newStatus]?.text || newStatus}".`;
+      setTimeout(() => { alertBox.className = 'alert'; }, 3500);
+    });
+
+    searchInput.addEventListener('input', renderTable);
+    statusFilter.addEventListener('change', renderTable);
+
+    document.getElementById('logout-btn').addEventListener('click', async (event) => {
+      event.preventDefault();
+      try {
+        await fetch('../../api/auth/logout.php', { method: 'POST' });
+      } finally {
+        window.location.href = '../login.html';
+      }
+    });
+
+    renderTable();
+  </script>
+</body>
+</html>
