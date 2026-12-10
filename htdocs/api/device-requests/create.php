@@ -20,7 +20,10 @@ if ($name === '' || mb_strlen($name) > 120) $errors['device_name'] = 'Wajib diis
 if ($storage !== null && mb_strlen($storage) > 30) $errors['storage'] = 'Maksimal 30 huruf';
 if ($color   !== null && mb_strlen($color)   > 40) $errors['color'] = 'Maksimal 40 huruf';
 if ($origin  !== null && mb_strlen($origin)  > 40) $errors['origin_pref'] = 'Maksimal 40 huruf';
-if ($budget === false || $budget === null || $budget <= 0) $errors['budget_max'] = 'Harus angka lebih dari 0';
+if ($criteria !== null && mb_strlen($criteria) > 2000) $errors['criteria'] = 'Maksimal 2000 huruf';
+if ($budget === false || $budget === null || $budget <= 0 || $budget > 999999999999) {
+    $errors['budget_max'] = 'Harus angka antara 1 sampai 999999999999';
+}
 if ($errors) json_error('VALIDATION', 'Input tidak valid', 422, $errors);
 
 $pdo = db();

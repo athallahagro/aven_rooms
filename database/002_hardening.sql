@@ -1,4 +1,6 @@
 -- Aturan tambahan untuk error handling kesalahan data. Jalankan setelah 001_schema.sql --
+USE aven_rooms;
+
 ALTER TABLE units           ADD CONSTRAINT chk_units_price  CHECK (price > 0);
 ALTER TABLE consignments    ADD CONSTRAINT chk_consign_net  CHECK (net_price > 0);
 ALTER TABLE device_requests ADD CONSTRAINT chk_req_budget   CHECK (budget_max > 0);
