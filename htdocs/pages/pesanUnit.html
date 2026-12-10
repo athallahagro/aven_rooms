@@ -1,0 +1,172 @@
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="../assets/css/pesanUnit.css">
+    <title>Pemesanan Unit</title>
+  </head>
+
+  <body>
+    <header class="header">
+      <nav class="navbarInti">
+        <a class="brand" href="#">
+        <img class="logo" src="../assets/img/logo%20aven.png">
+        <span>Aven Rooms</span>
+        </a>
+
+        <ul class="navlist">
+          <li><a href="beranda.html">Beranda</a></li>
+          <li><a href="katalog.html">Katalog</a></li>
+          <li><a href="Layanan.html">Layanan</a></li>
+          <li><a href="#">Aktivitas</a></li>
+          <li><a href="profil.html">Profil</a></li>
+        </ul>
+
+        <a class="btnMasuk" href="login.html">Masuk</a>
+      </nav>
+    </header>
+
+    <section class="sp">
+      <a class="sp1" href="detail-unit.html">
+        <h4>❮ Kembali ke Detail Unit</h4>
+      </a>
+
+      <div class="sp2">
+        <h1>Pemesanan Unit</h1>
+        <span>Pilih cara transaksi dan atur jadwal bertemu atau pengiriman sesuai <br> waktu anda</span>
+      </div>
+    </section>
+
+    <main>
+  <!-- Data ini diisi dari unit yang dipilih di katalog -->
+  <section class="ringkasan-unit" id="ringkasanUnit">
+    <img id="fotoUnit" src="" alt="">
+    <div>
+      <span id="badgeUnit"></span>
+      <h1 id="namaUnit"></h1>
+      <p id="hargaUnit"></p>
+    </div>
+  </section>
+
+  <!-- Data ini diisi pengguna -->
+  <form id="formPemesanan" class="form-pemesanan card">
+    <input type="hidden" id="unitId" name="unit_id">
+       <fieldset class="mb-3">
+    <legend class="form-label">Pilih Metode Transaksi</legend>
+
+    <div class="row g-2">
+      <div class="col-md-6">
+        <label class="metode-card">
+          <input type="radio" name="metode" value="cod" checked required>
+          <span>
+            <strong>COD (Ketemu)</strong>
+            <small>Cek unit langsung di Jakarta sebelum bayar.</small>
+          </span>
+        </label>
+      </div>
+
+      <div class="col-md-6">
+        <label class="metode-card">
+          <input type="radio" name="metode" value="rekber" required>
+          <span>
+            <strong>Rekber</strong>
+            <small>Dana ditahan aman hingga unit Anda terima.</small>
+          </span>
+        </label>
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="mb-3">
+    <label for="namaPembeli" class="form-label">Nama Lengkap</label>
+    <input
+      id="namaPembeli"
+      name="nama"
+      type="text"
+      class="form-control"
+      placeholder="Contoh: Evan Pratama"
+      required
+    >
+  </div>
+
+  <div class="mb-3">
+    <label for="waPembeli" class="form-label">Nomor WhatsApp</label>
+    <input
+      id="waPembeli"
+      name="whatsapp"
+      type="tel"
+      class="form-control"
+      placeholder="0812-3456-7890"
+      required
+    >
+    <small class="form-text">Admin akan menghubungi nomor ini untuk konfirmasi.</small>
+  </div>
+
+  <hr>
+
+
+  <div id="jadwalCod">
+  <h2 class="h6 mb-3">Jadwal dan Lokasi COD</h2>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <label for="tanggalCod" class="form-label">Tanggal COD</label>
+      <input
+        id="tanggalCod"
+        name="tanggal_cod"
+        type="date"
+        class="form-control"
+        required
+      >
+    </div>
+
+    <div class="col-md-6">
+      <label for="jamCod" class="form-label">Pilih Jam</label>
+      <select id="jamCod" name="jam_cod" class="form-select" required>
+        <option value="">Pilih waktu</option>
+        <option>10.00–12.00 WIB</option>
+        <option>13.00–15.00 WIB</option>
+        <option>16.00–18.00 WIB</option>
+      </select>
+    </div>
+
+    <div class="col-12">
+      <label for="lokasiCod" class="form-label">Lokasi Ketemuan (Area Jakarta)</label>
+      <select id="lokasiCod" name="lokasi_cod" class="form-select" required>
+        <option value="">Pilih lokasi</option>
+        <option>Blok M Square, Jakarta Selatan</option>
+        <option>Kota Kasablanka, Jakarta Selatan</option>
+        <option>Grand Indonesia, Jakarta Pusat</option>
+      </select>
+      <small class="form-text">Pilih area publik yang nyaman untuk bertemu.</small>
+    </div>
+
+    <div class="col-12">
+      <label for="catatanTambahan" class="form-label">
+        Catatan Tambahan (Opsional)
+      </label>
+      <textarea
+        id="catatanTambahan"
+        name="catatan"
+        class="form-control"
+        rows="3"
+        placeholder="Contoh: Tolong bawa kabel charger asli untuk dites saat COD"
+      ></textarea>
+    </div>
+  </div>
+
+  <div class="alert alert-light">
+    Tidak ada biaya booking. Bayar setelah mengecek unit saat COD atau melalui Rekber resmi.
+  </div>
+
+  
+  </div>
+  <button type="submit" class="btn btn-primary w-100">
+    Ajukan Pemesanan
+  </button>
+  </form>
+</main>
+  <script src="../assets/js/pesanUnit.js"></script>
+  </body>
+</html>
