@@ -1,0 +1,141 @@
+/* tombol */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  height: 48px;
+  min-width: 44px;
+  padding: 0 var(--space-lg);
+  border-radius: var(--radius-full);
+  font-family: var(--font-family);
+  font-size: var(--text-title-md);
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-full {
+  width: 100%;
+}
+
+/* tombol utama*/
+.btn-primary {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--color-primary-dark);
+}
+
+/* tombol lagi (ada garisnya) */
+.btn-secondary {
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--color-primary-tint);
+}
+
+/* form */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+}
+
+.form-label {
+  font-size: var(--text-body-md);
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.form-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 var(--space-md);
+  font-family: var(--font-family);
+  font-size: var(--text-body-lg);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 0.75;
+}
+
+.form-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-tint);
+}
+
+/* error form */
+.form-input.is-error {
+  border-color: var(--color-error);
+}
+
+.form-input.is-error:focus {
+  box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.15);
+}
+
+.form-helper {
+  font-size: var(--text-caption);
+  color: var(--color-text-muted);
+}
+
+.form-error-text {
+  font-size: var(--text-caption);
+  color: var(--color-error);
+  display: none;
+}
+
+.form-error-text.is-visible {
+  display: block;
+}
+
+/* alerts */
+.alert {
+  padding: var(--space-md);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-body-md);
+  margin-bottom: var(--space-md);
+  border-left: 4px solid transparent;
+  background-color: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  display: none;
+}
+
+.alert.is-visible {
+  display: block;
+}
+
+.alert-error {
+  border-left-color: var(--color-error);
+  color: var(--color-error);
+  background-color: #FEF3F2;
+}
+
+.alert-success {
+  border-left-color: var(--color-success);
+  color: var(--color-success);
+  background-color: #F4F7EF;
+}
