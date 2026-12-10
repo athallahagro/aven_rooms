@@ -23,6 +23,10 @@ $category_id = filter_var(
 $name = trim($input['name'] ?? '');
 $price = $input['price'] ?? null;
 
+if (mb_strlen($name, 'UTF-8') > 120) {
+    json_error('INVALID_NAME', 'Nama gadget maksimal 120 karakter', 422);
+}
+
 if (!$category_id || $category_id <= 0) {
     json_error('INVALID_CATEGORY', 'Kategori tidak valid', 422);
 }
