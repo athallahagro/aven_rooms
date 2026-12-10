@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="assets/css/beranda.css">
+    <title>Beranda - Aven Rooms</title>
+  </head>
+
+  <body>
+    <header class="header">
+      <nav class="navbarInti">
+        <a class="brand" href="index.html">
+          <img class="logo" src="assets/img/logo%20aven.png" alt="Logo Aven Rooms">
+          <span>Aven Rooms</span>
+        </a>
+
+        <ul class="navlist">
+          <li><a href="index.html">Beranda</a></li>
+          <li><a href="pages/katalog.html">Katalog</a></li>
+          <li><a href="pages/Layanan.html">Layanan</a></li>
+          <li><a href="pages/detail-unit.html">Aktivitas</a></li>
+          <li><a href="pages/profil.html">Profil</a></li>
+        </ul>
+
+        <a class="btnMasuk" href="pages/login.html">Masuk</a>
+      </nav>
+    </header>
+
+    <section class="s1">
+      <h1 class="ts1">Gadget Bekas Pilihan,<br> Kondisi Jujur dan Dicek Penuh</h1>
+      <span>Setiap unit dilengkapi laporan kesehatan baterai (BH), catatan minus apa adanya, dan <br> hasil cek fungsi sebelum anda pesan</span>
+
+      <form class="f1" action="pages/katalog.html" method="get">
+        <input type="search" name="q" placeholder="🔍︎ Cari iPhone, iPad, MacBook">
+        <button type="submit">Cari</button>
+      </form>
+    </section>
+
+    <section class="kategori" aria-labelledby="judulKategori">
+      <h2 id="judulKategori">Pilih Kategori</h2>
+
+      <ul class="daftarKategori">
+        <li><a href="pages/katalog.html?category_id=1"><img src="assets/img/handphone.png" alt="iPhone">iPhone</a></li>
+        <li><a href="pages/katalog.html?category_id=2"><img src="assets/img/ipad.png" alt="iPad">iPad</a></li>
+        <li><a href="pages/katalog.html?category_id=3"><img src="assets/img/macbook.png" alt="MacBook">MacBook</a></li>
+        <li><a href="pages/katalog.html?category_id=4"><img src="assets/img/phone.png" alt="Android">Android</a></li>
+        <li><a href="pages/katalog.html?category_id=5"><img src="assets/img/laptop.png" alt="Laptop">Laptop</a></li>
+      </ul>
+    </section>
+
+    <section class="layanan">
+      <h2>Layanan Aven Rooms</h2>
+
+      <a class="kartu-layanan" href="pages/Layanan.html">
+        <span class="ikon-layanan">
+          <img src="assets/img/tag.png" alt="">
+        </span>
+        <div>
+          <h3>Titip Jual</h3>
+          <p>Dijualkan admin dengan laporan QC transparan dan harga terbaik.</p>
+        </div>
+      </a>
+
+      <a class="kartu-layanan" href="pages/Layanan.html">
+        <span class="ikon-layanan">
+          <img src="assets/img/magnifying-glass.png" alt="">
+        </span>
+        <div>
+          <h3>Cari Device</h3>
+          <p>Tinggal request tipe dan budget, tim kami carikan hingga siap COD.</p>
+        </div>
+      </a>
+    </section>
+
+    <script src="assets/js/beranda.js"></script>
+  </body>
+</html>

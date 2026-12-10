@@ -37,6 +37,10 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
           Transaksi
         </a>
+        <a href="laporan.html" class="admin-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Laporan
+        </a>
         <a href="#" id="logout-btn" class="admin-nav-link admin-nav-logout">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           Keluar
@@ -45,9 +49,12 @@
     </aside>
 
     <main class="admin-main">
-      <header class="admin-header">
-        <h1 class="admin-title">Kelola Request Jasa Cari Device</h1>
-        <p class="admin-subtitle">Perbarui progres pencarian unit pelanggan secara bertahap agar timeline di akun pembeli ikut terupdate.</p>
+      <header class="admin-header admin-header-row">
+        <div>
+          <h1 class="admin-title">Kelola Request Jasa Cari Device</h1>
+          <p class="admin-subtitle">Perbarui progres pencarian unit pelanggan secara bertahap agar timeline di akun pembeli ikut terupdate.</p>
+        </div>
+        <button type="button" id="refresh-btn" class="btn btn-secondary">Muat Ulang</button>
       </header>
 
       <div id="alert-box" class="alert" role="alert"></div>
@@ -71,15 +78,20 @@
             <thead>
               <tr>
                 <th>Pelanggan</th>
-                <th>Perangkat & Kriteria</th>
-                <th>Budget Maksimal</th>
-                <th>Status Saat Ini</th>
+                <th>Perangkat &amp; Kriteria</th>
+                <th>Budget &amp; Biaya Layanan</th>
+                <th>Status &amp; Catatan</th>
                 <th>Aksi</th>
               </tr>
             </thead>
             <tbody id="requests-table-body">
+              <tr><td colspan="5" style="text-align:center; color: var(--color-text-muted); padding: 24px;">Memuat data request...</td></tr>
             </tbody>
           </table>
+        </div>
+
+        <div id="pagination-wrap" style="margin-top: var(--space-md); text-align: center;" hidden>
+          <button type="button" id="load-more-btn" class="btn btn-secondary">Muat Lebih Banyak</button>
         </div>
       </section>
     </main>
@@ -99,8 +111,14 @@
         </div>
 
         <div class="form-group">
+          <label for="found-unit-id" class="form-label">ID Unit yang Ditemukan (Opsional)</label>
+          <input type="number" id="found-unit-id" name="found_unit_id" class="form-input" min="1" step="1" placeholder="Kosongkan jika unit belum ada di katalog">
+          <span id="error-found_unit_id" class="form-error-text"></span>
+        </div>
+
+        <div class="form-group">
           <label for="status-note" class="form-label">Catatan untuk Pelanggan</label>
-          <textarea id="status-note" name="note" class="form-input" rows="3" style="height: auto; padding-top: 12px; padding-bottom: 12px;" placeholder="Contoh: Unit iPhone 13 128GB warna Midnight ditemukan (BH 88%), sedang lanjut pengecekan QC." required></textarea>
+          <textarea id="status-note" name="note" class="form-input" rows="3" maxlength="255" style="height: auto; padding-top: 12px; padding-bottom: 12px;" placeholder="Contoh: Unit iPhone 13 128GB warna Midnight ditemukan (BH 88%), sedang lanjut pengecekan QC." required></textarea>
           <span id="error-note" class="form-error-text"></span>
         </div>
 
@@ -113,38 +131,10 @@
   </div>
 
   <script>
-    let requestsData = [
-      {
-        id: 101,
-        customer_name: 'Evan Adji',
-        phone: '081234567890',
-        device_name: 'iPhone 13 128GB',
-        criteria: 'Warna Midnight/Starlight · Eks iBox · BH minimal 85%',
-        budget_max: 5500000,
-        status: 'dicari',
-        note: 'Sedang mencari stok unit sesuai kriteria di supplier Jakarta.'
-      },
-      {
-        id: 102,
-        customer_name: 'Bu Agis',
-        phone: '081298765432',
-        device_name: 'iPad Gen 9 64GB Wi-Fi',
-        criteria: 'Space Gray · Fullset · Layar mulus tanpa minus',
-        budget_max: 4000000,
-        status: 'qc',
-        note: 'Unit ditemukan, sedang proses pengecekan fisik dan baterai.'
-      },
-      {
-        id: 103,
-        customer_name: 'Gibran',
-        phone: '085711223344',
-        device_name: 'MacBook Air M1 8/256GB',
-        criteria: 'Space Gray · Cycle count rendah',
-        budget_max: 8500000,
-        status: 'diterima',
-        note: 'Request telah diterima oleh tim Aven Rooms.'
-      }
-    ];
+    let requestsData = [];
+    let nextCursor = null;
+    let activeRequestId = null;
+    let searchTimer = null;
 
     const statusLabels = {
       diterima: { text: 'Request diterima', badgeClass: 'badge' },
@@ -164,59 +154,104 @@
       dibatalkan: []
     };
 
-    let activeRequestId = null;
-
     const tableBody = document.getElementById('requests-table-body');
     const searchInput = document.getElementById('search-request');
     const statusFilter = document.getElementById('filter-status');
     const statusModal = document.getElementById('status-modal');
     const nextStatusSelect = document.getElementById('next-status');
+    const foundUnitInput = document.getElementById('found-unit-id');
+    const errorFoundUnit = document.getElementById('error-found_unit_id');
     const statusNoteInput = document.getElementById('status-note');
     const errorNoteText = document.getElementById('error-note');
     const alertBox = document.getElementById('alert-box');
     const saveStatusBtn = document.getElementById('save-status-btn');
+    const paginationWrap = document.getElementById('pagination-wrap');
+    const loadMoreBtn = document.getElementById('load-more-btn');
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     function formatRupiah(angka) {
-      return 'Rp ' + Number(angka).toLocaleString('id-ID');
+      return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+    }
+
+    function showAlert(type, message) {
+      alertBox.className = `alert alert-${type} is-visible`;
+      alertBox.textContent = message;
+    }
+
+    function clearAlert() {
+      alertBox.className = 'alert';
+      alertBox.textContent = '';
+    }
+
+    function buildCriteriaSummary(req) {
+      const specs = [req.storage, req.color, req.origin_pref].filter(Boolean);
+      const parts = [];
+      if (specs.length > 0) parts.push(specs.join(' · '));
+      if (req.criteria) parts.push(req.criteria);
+      return parts.length > 0 ? parts.join(' — ') : '-';
+    }
+
+    async function checkAdminSession() {
+      try {
+        const res = await fetch('../../api/auth/me.php', { credentials: 'same-origin' });
+        if (res.status === 401 || res.status === 403) {
+          window.location.href = '../login.html';
+          return false;
+        }
+        const json = await res.json();
+        if (json.data?.user?.role !== 'admin') {
+          window.location.href = '../../index.html';
+          return false;
+        }
+        return true;
+      } catch (err) {
+        showAlert('error', 'Gagal memverifikasi sesi admin.');
+        return false;
+      }
     }
 
     function renderTable() {
-      const keyword = searchInput.value.toLowerCase().trim();
-      const selectedStatus = statusFilter.value;
-
-      const filtered = requestsData.filter((req) => {
-        const matchKeyword =
-          req.customer_name.toLowerCase().includes(keyword) ||
-          req.device_name.toLowerCase().includes(keyword) ||
-          req.criteria.toLowerCase().includes(keyword);
-        const matchStatus = !selectedStatus || req.status === selectedStatus;
-        return matchKeyword && matchStatus;
-      });
-
-      if (filtered.length === 0) {
+      if (requestsData.length === 0) {
         tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--color-text-muted); padding: 24px;">Tidak ada request yang sesuai dengan filter.</td></tr>';
         return;
       }
 
-      tableBody.innerHTML = filtered.map((req) => {
+      tableBody.innerHTML = requestsData.map((req) => {
         const meta = statusLabels[req.status] || { text: req.status, badgeClass: 'badge' };
         const canUpdate = (allowedTransitions[req.status] || []).length > 0;
+        const criteriaText = buildCriteriaSummary(req);
+        const unitInfo = req.found_unit_id ? ` · Unit #${Number(req.found_unit_id)}` : '';
+        const noteText = req.last_note ? escapeHtml(req.last_note) : 'Belum ada catatan';
 
         return `
           <tr>
             <td>
-              <strong>${req.customer_name}</strong><br>
-              <span style="font-size: var(--text-caption); color: var(--color-text-muted);">${req.phone}</span>
+              <strong>${escapeHtml(req.customer_name)}</strong><br>
+              <span style="font-size: var(--text-caption); color: var(--color-text-muted);">${escapeHtml(req.customer_phone || req.customer_email || '-')}</span>
+            </td>
+            <td style="white-space: normal; min-width: 240px;">
+              <strong>#${Number(req.id)} · ${escapeHtml(req.device_name)}</strong><br>
+              <span style="font-size: var(--text-caption); color: var(--color-text-muted);">${escapeHtml(criteriaText)}</span>
             </td>
             <td>
-              <strong>${req.device_name}</strong><br>
-              <span style="font-size: var(--text-caption); color: var(--color-text-muted);">${req.criteria}</span>
+              <strong>${formatRupiah(req.budget_max)}</strong><br>
+              <span style="font-size: var(--text-caption); color: var(--color-text-muted);">Biaya layanan: ${formatRupiah(req.service_fee)}</span>
             </td>
-            <td><strong>${formatRupiah(req.budget_max)}</strong></td>
-            <td><span class="${meta.badgeClass}">${meta.text}</span></td>
+            <td style="white-space: normal; min-width: 200px;">
+              <span class="${escapeHtml(meta.badgeClass)}">${escapeHtml(meta.text)}</span><br>
+              <span style="font-size: var(--text-caption); color: var(--color-text-muted);">${noteText}${escapeHtml(unitInfo)}</span>
+            </td>
             <td>
               ${canUpdate
-                ? `<button type="button" class="table-action-link" style="background:none; border:none; cursor:pointer; font-family:inherit;" onclick="openStatusModal(${req.id})">Ubah Status</button>`
+                ? `<button type="button" class="table-action-link" style="background:none; border:none; cursor:pointer; font-family:inherit;" data-request-id="${Number(req.id)}">Ubah Status</button>`
                 : `<span style="font-size: var(--text-caption); color: var(--color-text-muted);">Final</span>`
               }
             </td>
@@ -225,21 +260,71 @@
       }).join('');
     }
 
+    async function loadRequests(append = false) {
+      if (!append) {
+        tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--color-text-muted); padding: 24px;">Memuat data request...</td></tr>';
+      } else {
+        loadMoreBtn.disabled = true;
+        loadMoreBtn.textContent = 'Memuat...';
+      }
+
+      const params = new URLSearchParams({ limit: '20' });
+      const keyword = searchInput.value.trim();
+      const selectedStatus = statusFilter.value;
+      if (keyword) params.set('q', keyword);
+      if (selectedStatus) params.set('status', selectedStatus);
+      if (append && nextCursor) params.set('last_id', String(nextCursor));
+
+      try {
+        const res = await fetch(`../../api/admin/requests_list.php?${params.toString()}`, {
+          credentials: 'same-origin'
+        });
+
+        if (res.status === 401 || res.status === 403) {
+          window.location.href = '../login.html';
+          return;
+        }
+
+        const json = await res.json();
+        if (!res.ok || json.error) {
+          throw new Error(json.error?.message || 'Gagal memuat daftar request.');
+        }
+
+        const items = Array.isArray(json.data?.items) ? json.data.items : [];
+        nextCursor = json.data?.next_cursor ?? null;
+        requestsData = append ? requestsData.concat(items) : items;
+
+        renderTable();
+        paginationWrap.hidden = !nextCursor;
+      } catch (err) {
+        if (!append) {
+          tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--color-error); padding: 24px;">${escapeHtml(err.message || 'Gagal memuat data request.')}</td></tr>`;
+        }
+        showAlert('error', err.message || 'Gagal memuat data request dari server.');
+      } finally {
+        loadMoreBtn.disabled = false;
+        loadMoreBtn.textContent = 'Muat Lebih Banyak';
+      }
+    }
+
     function openStatusModal(id) {
-      const req = requestsData.find((r) => r.id === id);
+      const req = requestsData.find((r) => Number(r.id) === Number(id));
       if (!req) return;
 
-      activeRequestId = id;
+      activeRequestId = Number(req.id);
       errorNoteText.classList.remove('is-visible');
+      errorFoundUnit.classList.remove('is-visible');
       statusNoteInput.classList.remove('is-error');
+      foundUnitInput.classList.remove('is-error');
       statusNoteInput.value = '';
+      foundUnitInput.value = req.found_unit_id ? String(req.found_unit_id) : '';
 
       document.getElementById('status-modal-desc').textContent =
         `Request #${req.id}: ${req.device_name} untuk ${req.customer_name} (Status saat ini: ${statusLabels[req.status]?.text || req.status}).`;
 
       const nextOptions = allowedTransitions[req.status] || [];
       nextStatusSelect.innerHTML = nextOptions.map((st) => `
-        <option value="${st}">${statusLabels[st]?.text || st}</option>
+        <option value="${escapeHtml(st)}">${escapeHtml(statusLabels[st]?.text || st)}</option>
       `).join('');
 
       statusModal.classList.add('is-open');
@@ -250,15 +335,25 @@
       statusModal.classList.remove('is-open');
     }
 
+    tableBody.addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-request-id]');
+      if (!btn) return;
+      openStatusModal(Number(btn.dataset.requestId));
+    });
+
     document.getElementById('cancel-status-btn').addEventListener('click', closeStatusModal);
 
     document.getElementById('status-form').addEventListener('submit', async (event) => {
       event.preventDefault();
+      clearAlert();
       errorNoteText.classList.remove('is-visible');
+      errorFoundUnit.classList.remove('is-visible');
       statusNoteInput.classList.remove('is-error');
+      foundUnitInput.classList.remove('is-error');
 
       const newStatus = nextStatusSelect.value;
       const note = statusNoteInput.value.trim();
+      const foundUnitRaw = foundUnitInput.value.trim();
 
       if (!note) {
         statusNoteInput.classList.add('is-error');
@@ -267,63 +362,88 @@
         return;
       }
 
+      const payload = {
+        id: activeRequestId,
+        status: newStatus,
+        note: note
+      };
+
+      if (foundUnitRaw !== '') {
+        const parsedUnitId = Number(foundUnitRaw);
+        if (!Number.isInteger(parsedUnitId) || parsedUnitId <= 0) {
+          foundUnitInput.classList.add('is-error');
+          errorFoundUnit.textContent = 'ID unit harus berupa angka lebih dari 0.';
+          errorFoundUnit.classList.add('is-visible');
+          return;
+        }
+        payload.found_unit_id = parsedUnitId;
+      }
+
       saveStatusBtn.disabled = true;
       saveStatusBtn.textContent = 'Menyimpan...';
 
       try {
         const res = await fetch('../../api/admin/requests_update_status.php', {
           method: 'POST',
+          credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            id: activeRequestId,
-            status: newStatus,
-            note: note
-          })
+          body: JSON.stringify(payload)
         });
 
-        if (res.ok) {
-          const json = await res.json();
-          if (json.error) {
-            alertBox.className = 'alert alert-error is-visible';
-            alertBox.textContent = json.error.message || 'Gagal memperbarui status request.';
-            closeStatusModal();
-            return;
-          }
+        let json = null;
+        try {
+          json = await res.json();
+        } catch (parseErr) {
+          json = null;
         }
+
+        if (!res.ok || !json || json.error) {
+          const msg = json?.error?.message || `Gagal memperbarui status request (HTTP ${res.status}).`;
+          showAlert('error', msg);
+          closeStatusModal();
+          return;
+        }
+
+        closeStatusModal();
+        showAlert('success', `Status request berhasil diubah menjadi "${statusLabels[newStatus]?.text || newStatus}".`);
+        await loadRequests(false);
+        setTimeout(() => {
+          if (alertBox.classList.contains('alert-success')) {
+            clearAlert();
+          }
+        }, 3500);
       } catch (err) {
-        console.error('Gagal update status request:', err);
+        showAlert('error', 'Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.');
+        closeStatusModal();
       } finally {
         saveStatusBtn.disabled = false;
         saveStatusBtn.textContent = 'Simpan Status';
       }
-
-      const targetIndex = requestsData.findIndex((r) => r.id === activeRequestId);
-      if (targetIndex !== -1) {
-        requestsData[targetIndex].status = newStatus;
-        requestsData[targetIndex].note = note;
-      }
-
-      renderTable();
-      closeStatusModal();
-
-      alertBox.className = 'alert alert-success is-visible';
-      alertBox.textContent = `Status request berhasil diubah menjadi "${statusLabels[newStatus]?.text || newStatus}".`;
-      setTimeout(() => { alertBox.className = 'alert'; }, 3500);
     });
 
-    searchInput.addEventListener('input', renderTable);
-    statusFilter.addEventListener('change', renderTable);
+    searchInput.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => loadRequests(false), 300);
+    });
+    statusFilter.addEventListener('change', () => loadRequests(false));
+    document.getElementById('refresh-btn').addEventListener('click', () => loadRequests(false));
+    loadMoreBtn.addEventListener('click', () => loadRequests(true));
 
     document.getElementById('logout-btn').addEventListener('click', async (event) => {
       event.preventDefault();
       try {
-        await fetch('../../api/auth/logout.php', { method: 'POST' });
+        await fetch('../../api/auth/logout.php', { method: 'POST', credentials: 'same-origin' });
       } finally {
         window.location.href = '../login.html';
       }
     });
 
-    renderTable();
+    (async () => {
+      const ok = await checkAdminSession();
+      if (ok) {
+        await loadRequests(false);
+      }
+    })();
   </script>
 </body>
 </html>

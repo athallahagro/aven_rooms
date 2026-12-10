@@ -13,7 +13,7 @@ $pdo = db();
 // status sengaja ikut dikirim: unit booked atau sold masih bisa dibuka,
 // frontend tinggal tampilkan "Sudah terjual".
 $st = $pdo->prepare(
-    'SELECT u.id, u.name, u.storage, u.color, u.price, u.battery_health,
+    'SELECT u.id, u.category_id, u.name, u.storage, u.color, u.price, u.battery_health,
             u.completeness, u.origin, u.network, u.condition_notes, u.status,
             c.name AS category
      FROM units u
@@ -38,6 +38,7 @@ foreach ($qc as &$item) $item['is_passed'] = (bool) $item['is_passed'];
 unset($item);
 
 $unit['id']             = (int) $unit['id'];
+$unit['category_id']    = (int) $unit['category_id'];
 $unit['price']          = (int) $unit['price'];
 $unit['battery_health'] = $unit['battery_health'] === null ? null : (int) $unit['battery_health'];
 $unit['photos']         = $photos;

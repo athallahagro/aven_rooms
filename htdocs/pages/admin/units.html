@@ -37,6 +37,10 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
           Transaksi
         </a>
+        <a href="laporan.html" class="admin-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Laporan
+        </a>
         <a href="#" id="logout-btn" class="admin-nav-link admin-nav-logout">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           Keluar
@@ -73,13 +77,14 @@
               <tr>
                 <th>Perangkat</th>
                 <th>Kategori</th>
-                <th>Kelengkapan & BH</th>
+                <th>Kelengkapan &amp; BH</th>
                 <th>Harga</th>
                 <th>Status</th>
                 <th>Aksi</th>
               </tr>
             </thead>
             <tbody id="units-table-body">
+              <tr><td colspan="6" style="text-align:center; color: var(--color-text-muted); padding: 24px;">Memuat unit...</td></tr>
             </tbody>
           </table>
         </div>
@@ -99,12 +104,7 @@
   </div>
 
   <script>
-    let unitsData = [
-      { id: 1, name: 'iPhone 13 128GB', category: 'iPhone', condition: 'BH 87% · Fullset · Eks iBox', price: 5200000, status: 'ready' },
-      { id: 2, name: 'iPad Gen 9 64GB Wi-Fi', category: 'iPad', condition: 'Fullset · Mulus', price: 3800000, status: 'ready' },
-      { id: 3, name: 'MacBook Air M1 8/256GB', category: 'MacBook', condition: 'BH 91% · Eks iBox', price: 8400000, status: 'booked' }
-    ];
-
+    let unitsData = [];
     let unitIdToDelete = null;
 
     const tableBody = document.getElementById('units-table-body');
@@ -113,9 +113,24 @@
     const deleteModal = document.getElementById('delete-modal');
     const modalDesc = document.getElementById('modal-desc');
     const alertBox = document.getElementById('alert-box');
+    const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     function formatRupiah(angka) {
-      return 'Rp ' + Number(angka).toLocaleString('id-ID');
+      return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+    }
+
+    function showAlert(type, message) {
+      alertBox.className = `alert alert-${type} is-visible`;
+      alertBox.textContent = message;
     }
 
     function getStatusBadge(status) {
@@ -124,12 +139,33 @@
       return '<span class="badge">Terjual</span>';
     }
 
+    async function checkAdminSession() {
+      try {
+        const res = await fetch('../../api/auth/me.php', { credentials: 'same-origin' });
+        if (res.status === 401 || res.status === 403) {
+          window.location.href = '../login.html';
+          return false;
+        }
+        const json = await res.json();
+        if (json.data?.user?.role !== 'admin') {
+          window.location.href = '../../index.html';
+          return false;
+        }
+        return true;
+      } catch (err) {
+        showAlert('error', 'Gagal memverifikasi sesi admin.');
+        return false;
+      }
+    }
+
     function renderTable() {
       const keyword = searchInput.value.toLowerCase().trim();
       const selectedStatus = statusFilter.value;
 
       const filtered = unitsData.filter((unit) => {
-        const matchKeyword = unit.name.toLowerCase().includes(keyword) || unit.condition.toLowerCase().includes(keyword);
+        const matchKeyword =
+          (unit.name || '').toLowerCase().includes(keyword) ||
+          (unit.condition || '').toLowerCase().includes(keyword);
         const matchStatus = !selectedStatus || unit.status === selectedStatus;
         return matchKeyword && matchStatus;
       });
@@ -141,15 +177,15 @@
 
       tableBody.innerHTML = filtered.map((unit) => `
         <tr>
-          <td><strong>${unit.name}</strong></td>
-          <td>${unit.category}</td>
-          <td>${unit.condition}</td>
+          <td><strong>${escapeHtml(unit.name)}</strong></td>
+          <td>${escapeHtml(unit.category)}</td>
+          <td>${escapeHtml(unit.condition)}</td>
           <td><strong>${formatRupiah(unit.price)}</strong></td>
           <td>${getStatusBadge(unit.status)}</td>
           <td>
             <div class="table-actions">
-              <a href="unit-form.html?id=${unit.id}" class="table-action-link">Ubah</a>
-              <button type="button" class="btn-text-danger" onclick="openDeleteModal(${unit.id}, '${unit.name}')">Hapus</button>
+              <a href="unit-form.html?id=${Number(unit.id)}" class="table-action-link">Ubah</a>
+              <button type="button" class="btn-text-danger" data-delete-id="${Number(unit.id)}" data-delete-name="${escapeHtml(unit.name)}">Hapus</button>
             </div>
           </td>
         </tr>
@@ -158,27 +194,30 @@
 
     async function loadUnitsFromApi() {
       try {
-        const res = await fetch('../../api/units/list.php?limit=50');
-        if (!res.ok) return;
+        const res = await fetch('../../api/units/list.php?limit=50', { credentials: 'same-origin' });
         const json = await res.json();
-        if (json.data && Array.isArray(json.data.items)) {
+        if (!res.ok || json.error) {
+          throw new Error(json.error?.message || 'Gagal memuat data unit.');
+        }
+
+        if (Array.isArray(json.data?.items)) {
           unitsData = json.data.items.map((item) => ({
-            id: item.id,
-            name: item.name || item.device_name,
-            category: item.category_name || 'Gadget',
-            condition: `${item.battery_health ? 'BH ' + item.battery_health + '% · ' : ''}${item.completeness || 'Siap pakai'}`,
+            id: Number(item.id),
+            name: item.name || item.device_name || '',
+            category: item.category || item.category_name || 'Gadget',
+            condition: `${item.battery_health !== null && item.battery_health !== undefined ? 'BH ' + item.battery_health + '% · ' : ''}${item.completeness || 'Siap pakai'}`,
             price: item.price,
             status: item.status || 'ready'
           }));
           renderTable();
         }
       } catch (err) {
-        console.error('Gagal memuat data unit:', err);
+        tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color: var(--color-error); padding: 24px;">${escapeHtml(err.message || 'Gagal memuat data unit.')}</td></tr>`;
       }
     }
 
     function openDeleteModal(id, name) {
-      unitIdToDelete = id;
+      unitIdToDelete = Number(id);
       modalDesc.textContent = `Apakah kamu yakin ingin menghapus "${name}"? Data yang dihapus tidak dapat dikembalikan.`;
       deleteModal.classList.add('is-open');
     }
@@ -188,17 +227,46 @@
       deleteModal.classList.remove('is-open');
     }
 
+    tableBody.addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-delete-id]');
+      if (!btn) return;
+      openDeleteModal(Number(btn.dataset.deleteId), btn.dataset.deleteName || 'unit');
+    });
+
     document.getElementById('cancel-delete-btn').addEventListener('click', closeDeleteModal);
 
-    document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+    confirmDeleteBtn.addEventListener('click', async () => {
       if (unitIdToDelete === null) return;
-      unitsData = unitsData.filter((u) => u.id !== unitIdToDelete);
-      renderTable();
-      closeDeleteModal();
+      confirmDeleteBtn.disabled = true;
+      confirmDeleteBtn.textContent = 'Menghapus...';
 
-      alertBox.className = 'alert alert-success is-visible';
-      alertBox.textContent = 'Unit berhasil dihapus dari daftar.';
-      setTimeout(() => { alertBox.className = 'alert'; }, 3000);
+      try {
+        const res = await fetch('../../api/admin/units_delete.php', {
+          method: 'DELETE',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: unitIdToDelete })
+        });
+        const json = await res.json();
+
+        if (!res.ok || json.error) {
+          showAlert('error', json.error?.message || 'Gagal menghapus unit.');
+          closeDeleteModal();
+          return;
+        }
+
+        unitsData = unitsData.filter((u) => u.id !== unitIdToDelete);
+        renderTable();
+        closeDeleteModal();
+        showAlert('success', 'Unit berhasil dihapus dari database.');
+        setTimeout(() => { alertBox.className = 'alert'; }, 3000);
+      } catch (err) {
+        showAlert('error', 'Gagal terhubung ke server saat menghapus unit.');
+        closeDeleteModal();
+      } finally {
+        confirmDeleteBtn.disabled = false;
+        confirmDeleteBtn.textContent = 'Hapus';
+      }
     });
 
     searchInput.addEventListener('input', renderTable);
@@ -207,14 +275,18 @@
     document.getElementById('logout-btn').addEventListener('click', async (event) => {
       event.preventDefault();
       try {
-        await fetch('../../api/auth/logout.php', { method: 'POST' });
+        await fetch('../../api/auth/logout.php', { method: 'POST', credentials: 'same-origin' });
       } finally {
         window.location.href = '../login.html';
       }
     });
 
-    renderTable();
-    loadUnitsFromApi();
+    (async () => {
+      const ok = await checkAdminSession();
+      if (ok) {
+        await loadUnitsFromApi();
+      }
+    })();
   </script>
 </body>
 </html>

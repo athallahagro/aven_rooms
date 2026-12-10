@@ -37,6 +37,10 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
           Transaksi
         </a>
+        <a href="laporan.html" class="admin-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Laporan
+        </a>
         <a href="#" id="logout-btn" class="admin-nav-link admin-nav-logout">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           Keluar
@@ -45,9 +49,12 @@
     </aside>
 
     <main class="admin-main">
-      <header class="admin-header">
-        <h1 class="admin-title">Kelola Pesanan</h1>
-        <p class="admin-subtitle">Konfirmasi pesanan unit, atur jadwal COD atau rekber, dan tandai pesanan yang sudah selesai.</p>
+      <header class="admin-header admin-header-row">
+        <div>
+          <h1 class="admin-title">Kelola Pesanan</h1>
+          <p class="admin-subtitle">Konfirmasi pesanan unit, pantau jadwal COD atau rekber, dan tandai pesanan yang sudah selesai.</p>
+        </div>
+        <button type="button" id="refresh-btn" class="btn btn-secondary">Muat Ulang</button>
       </header>
 
       <div id="alert-box" class="alert" role="alert"></div>
@@ -77,6 +84,7 @@
               </tr>
             </thead>
             <tbody id="orders-table-body">
+              <tr><td colspan="6" style="text-align:center; color: var(--color-text-muted); padding: 24px;">Memuat pesanan...</td></tr>
             </tbody>
           </table>
         </div>
@@ -105,11 +113,8 @@
   </div>
 
   <script>
-    let ordersData = [
-      { id: 201, customer_name: 'Evan Adji', phone: '081234567890', unit_name: 'iPhone 13 128GB', price: 5200000, payment_method: 'cod', cod_date: '2026-12-12T15:00:00', cod_location: 'Stasiun Bekasi', status: 'menunggu' },
-      { id: 202, customer_name: 'Bu Agis', phone: '081298765432', unit_name: 'iPad Gen 9 64GB Wi-Fi', price: 3800000, payment_method: 'rekber', cod_date: null, cod_location: null, status: 'dikonfirmasi' },
-      { id: 203, customer_name: 'Gibran', phone: '085711223344', unit_name: 'MacBook Air M1 8/256GB', price: 8400000, payment_method: 'cod', cod_date: '2026-12-08T10:00:00', cod_location: 'Summarecon Mall Bekasi', status: 'selesai' }
-    ];
+    let ordersData = [];
+    let activeOrderId = null;
 
     const statusLabels = {
       menunggu: { text: 'Menunggu', badgeClass: 'badge badge-warning' },
@@ -125,8 +130,6 @@
       dibatalkan: []
     };
 
-    let activeOrderId = null;
-
     const tableBody = document.getElementById('orders-table-body');
     const searchInput = document.getElementById('search-order');
     const statusFilter = document.getElementById('filter-status');
@@ -135,27 +138,64 @@
     const alertBox = document.getElementById('alert-box');
     const saveStatusBtn = document.getElementById('save-status-btn');
 
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function formatRupiah(angka) {
-      return 'Rp ' + Number(angka).toLocaleString('id-ID');
+      return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
     }
 
     function formatDate(value) {
       if (!value) return '-';
-      const d = new Date(value);
-      if (isNaN(d)) return value;
-      return d.toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const d = new Date(String(value).replace(' ', 'T'));
+      if (isNaN(d.getTime())) return value;
+      return d.toLocaleString('id-ID', {
+        day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+    }
+
+    function showAlert(type, message) {
+      alertBox.className = `alert alert-${type} is-visible`;
+      alertBox.textContent = message;
+    }
+
+    function clearAlert() {
+      alertBox.className = 'alert';
+      alertBox.textContent = '';
+    }
+
+    async function checkAdminSession() {
+      try {
+        const res = await fetch('../../api/auth/me.php', { credentials: 'same-origin' });
+        if (res.status === 401 || res.status === 403) {
+          window.location.href = '../login.html';
+          return false;
+        }
+        const json = await res.json();
+        if (json.data?.user?.role !== 'admin') {
+          window.location.href = '../../index.html';
+          return false;
+        }
+        return true;
+      } catch (err) {
+        showAlert('error', 'Gagal memverifikasi sesi admin.');
+        return false;
+      }
     }
 
     function renderTable() {
       const keyword = searchInput.value.toLowerCase().trim();
-      const selectedStatus = statusFilter.value;
-
       const filtered = ordersData.filter((order) => {
-        const matchKeyword =
-          order.customer_name.toLowerCase().includes(keyword) ||
-          order.unit_name.toLowerCase().includes(keyword);
-        const matchStatus = !selectedStatus || order.status === selectedStatus;
-        return matchKeyword && matchStatus;
+        return (
+          (order.buyer_name || '').toLowerCase().includes(keyword) ||
+          (order.unit_name || '').toLowerCase().includes(keyword)
+        );
       });
 
       if (filtered.length === 0) {
@@ -167,25 +207,25 @@
         const meta = statusLabels[order.status] || { text: order.status, badgeClass: 'badge' };
         const canUpdate = (allowedTransitions[order.status] || []).length > 0;
         const schedule = order.payment_method === 'cod'
-          ? `${formatDate(order.cod_date)}<br><span style="font-size: var(--text-caption); color: var(--color-text-muted);">${order.cod_location || '-'}</span>`
+          ? `${escapeHtml(formatDate(order.cod_date))}<br><span style="font-size: var(--text-caption); color: var(--color-text-muted);">${escapeHtml(order.cod_location || '-')}</span>`
           : '<span style="color: var(--color-text-muted);">-</span>';
 
         return `
           <tr>
             <td>
-              <strong>${order.customer_name}</strong><br>
-              <span style="font-size: var(--text-caption); color: var(--color-text-muted);">${order.phone}</span>
+              <strong>#${Number(order.id)} · ${escapeHtml(order.buyer_name)}</strong><br>
+              <span style="font-size: var(--text-caption); color: var(--color-text-muted);">${escapeHtml(order.buyer_phone || '-')}</span>
             </td>
             <td>
-              <strong>${order.unit_name}</strong><br>
-              <span style="font-size: var(--text-caption); color: var(--color-text-muted);">${formatRupiah(order.price)}</span>
+              <strong>${escapeHtml(order.unit_name)}</strong><br>
+              <span style="font-size: var(--text-caption); color: var(--color-text-muted);">${formatRupiah(order.unit_price)}</span>
             </td>
             <td>${order.payment_method === 'cod' ? 'COD' : 'Rekber'}</td>
             <td>${schedule}</td>
-            <td><span class="${meta.badgeClass}">${meta.text}</span></td>
+            <td><span class="${escapeHtml(meta.badgeClass)}">${escapeHtml(meta.text)}</span></td>
             <td>
               ${canUpdate
-                ? `<button type="button" class="table-action-link" style="background:none; border:none; cursor:pointer; font-family:inherit;" onclick="openStatusModal(${order.id})">Ubah Status</button>`
+                ? `<button type="button" class="table-action-link" style="background:none; border:none; cursor:pointer; font-family:inherit;" data-order-id="${Number(order.id)}">Ubah Status</button>`
                 : `<span style="font-size: var(--text-caption); color: var(--color-text-muted);">Final</span>`
               }
             </td>
@@ -194,17 +234,43 @@
       }).join('');
     }
 
+    async function loadOrders() {
+      tableBody.innerHTML = '<tr><td colspan="6" style="text-align:center; color: var(--color-text-muted); padding: 24px;">Memuat pesanan...</td></tr>';
+      const selectedStatus = statusFilter.value;
+      const query = selectedStatus ? `?status=${encodeURIComponent(selectedStatus)}` : '';
+
+      try {
+        const res = await fetch(`../../api/admin/orders_list.php${query}`, {
+          credentials: 'same-origin'
+        });
+        if (res.status === 401 || res.status === 403) {
+          window.location.href = '../login.html';
+          return;
+        }
+        const json = await res.json();
+        if (!res.ok || json.error || !Array.isArray(json.data)) {
+          throw new Error(json.error?.message || 'Gagal memuat daftar pesanan.');
+        }
+
+        ordersData = json.data;
+        renderTable();
+      } catch (err) {
+        tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color: var(--color-error); padding: 24px;">${escapeHtml(err.message || 'Gagal memuat pesanan.')}</td></tr>`;
+        showAlert('error', err.message || 'Gagal memuat pesanan dari server.');
+      }
+    }
+
     function openStatusModal(id) {
-      const order = ordersData.find((o) => o.id === id);
+      const order = ordersData.find((o) => Number(o.id) === Number(id));
       if (!order) return;
 
-      activeOrderId = id;
+      activeOrderId = Number(order.id);
       document.getElementById('status-modal-desc').textContent =
-        `Pesanan #${order.id}: ${order.unit_name} untuk ${order.customer_name} (Status saat ini: ${statusLabels[order.status]?.text || order.status}).`;
+        `Pesanan #${order.id}: ${order.unit_name} untuk ${order.buyer_name} (Status saat ini: ${statusLabels[order.status]?.text || order.status}).`;
 
       const nextOptions = allowedTransitions[order.status] || [];
       nextStatusSelect.innerHTML = nextOptions.map((st) => `
-        <option value="${st}">${statusLabels[st]?.text || st}</option>
+        <option value="${escapeHtml(st)}">${escapeHtml(statusLabels[st]?.text || st)}</option>
       `).join('');
 
       statusModal.classList.add('is-open');
@@ -215,10 +281,17 @@
       statusModal.classList.remove('is-open');
     }
 
+    tableBody.addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-order-id]');
+      if (!btn) return;
+      openStatusModal(Number(btn.dataset.orderId));
+    });
+
     document.getElementById('cancel-status-btn').addEventListener('click', closeStatusModal);
 
     document.getElementById('status-form').addEventListener('submit', async (event) => {
       event.preventDefault();
+      clearAlert();
       const newStatus = nextStatusSelect.value;
       if (!newStatus) return;
 
@@ -228,53 +301,58 @@
       try {
         const res = await fetch('../../api/admin/orders_update.php', {
           method: 'POST',
+          credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: activeOrderId, status: newStatus })
+          body: JSON.stringify({ order_id: activeOrderId, status: newStatus })
         });
 
-        if (res.ok) {
-          const text = await res.text();
-          const json = text ? JSON.parse(text) : {};
-          if (json.error) {
-            alertBox.className = 'alert alert-error is-visible';
-            alertBox.textContent = json.error.message || 'Gagal memperbarui status pesanan.';
-            closeStatusModal();
-            return;
-          }
+        let json = null;
+        try {
+          json = await res.json();
+        } catch (parseErr) {
+          json = null;
         }
+
+        if (!res.ok || !json || json.error) {
+          showAlert('error', json?.error?.message || `Gagal memperbarui status pesanan (HTTP ${res.status}).`);
+          closeStatusModal();
+          return;
+        }
+
+        closeStatusModal();
+        showAlert('success', `Status pesanan berhasil diubah menjadi "${statusLabels[newStatus]?.text || newStatus}".`);
+        await loadOrders();
+        setTimeout(() => {
+          if (alertBox.classList.contains('alert-success')) clearAlert();
+        }, 3500);
       } catch (err) {
-        console.error('Gagal update status pesanan:', err);
+        showAlert('error', 'Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.');
+        closeStatusModal();
       } finally {
         saveStatusBtn.disabled = false;
         saveStatusBtn.textContent = 'Simpan Status';
       }
-
-      const targetIndex = ordersData.findIndex((o) => o.id === activeOrderId);
-      if (targetIndex !== -1) {
-        ordersData[targetIndex].status = newStatus;
-      }
-
-      renderTable();
-      closeStatusModal();
-
-      alertBox.className = 'alert alert-success is-visible';
-      alertBox.textContent = `Status pesanan berhasil diubah menjadi "${statusLabels[newStatus]?.text || newStatus}".`;
-      setTimeout(() => { alertBox.className = 'alert'; }, 3500);
     });
 
     searchInput.addEventListener('input', renderTable);
-    statusFilter.addEventListener('change', renderTable);
+    statusFilter.addEventListener('change', loadOrders);
+    document.getElementById('refresh-btn').addEventListener('click', loadOrders);
 
     document.getElementById('logout-btn').addEventListener('click', async (event) => {
       event.preventDefault();
       try {
-        await fetch('../../api/auth/logout.php', { method: 'POST' });
+        await fetch('../../api/auth/logout.php', { method: 'POST', credentials: 'same-origin' });
       } finally {
         window.location.href = '../login.html';
       }
     });
 
-    renderTable();
+    (async () => {
+      const ok = await checkAdminSession();
+      if (ok) {
+        await loadOrders();
+      }
+    })();
   </script>
 </body>
 </html>

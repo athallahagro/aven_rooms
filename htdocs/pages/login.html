@@ -14,13 +14,13 @@
             <section class="auth-card">
                 <header class="auth-header">
                     <a href="../index.html" class="auth-back">
-                        <svg width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M15 18l-6-6 6-6"></path>
                         </svg>
                         Kembali ke Beranda
                     </a>
-                    <h1 class="auth-tittle">Masuk ke Aven Rooms</h1>
-                    <p class="auth-subtitle"> Pantau status pencarian gadget, titip jual, atau lanjutkan pesananmu</p>
+                    <h1 class="auth-title">Masuk ke Aven Rooms</h1>
+                    <p class="auth-subtitle">Pantau status pencarian gadget, titip jual, atau lanjutkan pesananmu</p>
                 </header>
                 <div id="alert-box" class="alert" role="alert"></div>
                 <form id="login-form" novalidate>
@@ -29,12 +29,12 @@
                         <input type="email" id="email" name="email" class="form-input" placeholder="contoh@email.com" required autocomplete="email">
                         <span id="error-email" class="form-error-text"></span>
                     </div>
-                    <div class="form-groop">
+                    <div class="form-group">
                         <label for="password" class="form-label">Kata Sandi</label>
                         <input type="password" id="password" name="password" class="form-input" placeholder="Masukkan kata sandi" required autocomplete="current-password">
                         <span id="error-password" class="form-error-text"></span>
                     </div>
-                    <button type="submit" id="sumit-btn" class="btn btn-primary btn-full">
+                    <button type="submit" id="submit-btn" class="btn btn-primary btn-full">
                         Masuk
                     </button>
                 </form>
@@ -43,7 +43,7 @@
                 </footer>
             </section>
         </main>
-        
+
         <script>
             const loginForm = document.getElementById('login-form');
             const alertBox = document.getElementById('alert-box');
@@ -52,19 +52,30 @@
             function resetErrors() {
                 alertBox.className = 'alert';
                 alertBox.textContent = '';
-                ['email', 'password'].forEach(field => {
+                ['email', 'password'].forEach((field) => {
                     const inputEl = document.getElementById(field);
                     const errorText = document.getElementById(`error-${field}`);
-                    input.classList.remove('is-error');
-                    input.classList.remove('is-visible');
+                    inputEl.classList.remove('is-error');
+                    errorText.classList.remove('is-visible');
                     errorText.textContent = '';
                 });
             }
 
-            function showAlert(type,message) {
-                alertBox.className = 'alert alert-${type} is-visible';
+            function showFieldError(field, message) {
+                const inputEl = document.getElementById(field);
+                const errorText = document.getElementById(`error-${field}`);
+                if (inputEl && errorText) {
+                    inputEl.classList.add('is-error');
+                    errorText.textContent = message;
+                    errorText.classList.add('is-visible');
+                }
+            }
+
+            function showAlert(type, message) {
+                alertBox.className = `alert alert-${type} is-visible`;
                 alertBox.textContent = message;
             }
+
             loginForm.addEventListener('submit', async (event) => {
                 event.preventDefault();
                 resetErrors();
@@ -83,49 +94,52 @@
                 }
                 if (hasClientError) {
                     return;
-                
+                }
+
                 submitBtn.disabled = true;
                 submitBtn.textContent = 'Memproses...';
 
                 try {
-                    const response = await fetch('../api/login.php', {
+                    const response = await fetch('../api/auth/login.php', {
                         method: 'POST',
+                        credentials: 'same-origin',
                         headers: {
                             'Content-Type': 'application/json'
                         },
-                        body: JSON.stringify({ email , passwaord })
+                        body: JSON.stringify({ email, password })
                     });
 
                     const result = await response.json();
 
-                    if (response.ok || result.error) {
+                    if (!response.ok || result.error) {
                         const err = result.error || {};
-                        if (err.code === 'VALIDATION' && err.details) {
-                            Pbject.entries(err.details).forEach(([field, msg])) => {
-                                showFieldError)field, msg);
+                        if ((err.code === 'VALIDATION' || err.code === 'VALIDATION_ERROR') && err.details) {
+                            Object.entries(err.details).forEach(([field, msg]) => {
+                                showFieldError(field, msg);
                             });
                         } else {
                             showAlert('error', err.message || 'Email atau kata sandi salah.');
-                            }
-                            return;
                         }
-                        showAlert('success', 'Berhasil masuk. Mengalihkan halaman...');
-                        const userRole = result.data?.role;
-
-                        setTimeout(() => {
-                            if (ueserRole === 'admin') {
-                                window.location.href = 'admin/dashboard.html';
-                            } else {
-                                window.location.href = '../index.html';
-                            }
-                        }, 800);
-
-                    } catch (error) {
-                        showAlert('error', 'gagal terhubung ke server. Pastikan Apache dan MySQL aktif.');
-                    } finally {
-                        submitBtn.disabled = false;
-                        submitBtn.textContent = 'Masuk';
+                        return;
                     }
+
+                    showAlert('success', 'Berhasil masuk. Mengalihkan halaman...');
+                    const userRole = result.data?.user?.role;
+
+                    setTimeout(() => {
+                        if (userRole === 'admin') {
+                            window.location.href = 'admin/index.html';
+                        } else {
+                            window.location.href = '../index.html';
+                        }
+                    }, 800);
+                } catch (error) {
+                    showAlert('error', 'Gagal terhubung ke server. Pastikan Apache dan MySQL aktif.');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Masuk';
+                }
+            });
         </script>
     </body>
 </html>

@@ -10,6 +10,8 @@
 --   sari@example.com      / user123   (customer)
 -- ============================================================
 
+USE aven_rooms;
+
 DELETE FROM transactions;
 DELETE FROM request_status_logs;
 DELETE FROM device_requests;

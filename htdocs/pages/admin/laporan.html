@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan Pendapatan - Aven Rooms Admin</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/components.css">
+  <link rel="stylesheet" href="../../assets/css/admin.css">
+</head>
+<body>
+
+  <div class="admin-shell">
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <a href="index.html" class="admin-brand-title">Aven Rooms Admin</a>
+      </div>
+
+      <nav class="admin-nav" aria-label="Menu Admin">
+        <a href="index.html" class="admin-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </a>
+        <a href="units.html" class="admin-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          Unit
+        </a>
+        <a href="requests.html" class="admin-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Request
+        </a>
+        <a href="orders.html" class="admin-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+          Pesanan
+        </a>
+        <a href="transaksi.html" class="admin-nav-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Transaksi
+        </a>
+        <a href="laporan.html" class="admin-nav-link is-active">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Laporan
+        </a>
+        <a href="#" id="logout-btn" class="admin-nav-link admin-nav-logout">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Keluar
+        </a>
+      </nav>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-header">
+        <h1 class="admin-title">Laporan Pendapatan</h1>
+        <p class="admin-subtitle">Rekap pendapatan dari pembelian unit dan biaya layanan berdasarkan transaksi yang sudah berhasil.</p>
+      </header>
+
+      <div id="alert-box" class="alert" role="alert"></div>
+
+      <section class="admin-section">
+        <form id="filter-form" class="admin-toolbar" style="justify-content: flex-start; gap: var(--space-md); margin-bottom: 0;">
+          <div class="form-group" style="margin-bottom: 0; min-width: 180px;">
+            <label for="filter-from" class="form-label">Dari Tanggal</label>
+            <input type="date" id="filter-from" name="from" class="form-input" style="height: 44px;">
+          </div>
+          <div class="form-group" style="margin-bottom: 0; min-width: 180px;">
+            <label for="filter-to" class="form-label">Sampai Tanggal</label>
+            <input type="date" id="filter-to" name="to" class="form-input" style="height: 44px;">
+          </div>
+          <div style="display: flex; gap: var(--space-sm); align-self: flex-end;">
+            <button type="submit" id="apply-filter-btn" class="btn btn-primary" style="height: 44px;">Terapkan</button>
+            <button type="button" id="reset-filter-btn" class="btn btn-secondary" style="height: 44px;">Reset</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="stat-grid" aria-label="Ringkasan Pendapatan">
+        <article class="stat-card">
+          <span class="stat-label">Total Pendapatan</span>
+          <strong class="stat-value" id="stat-total-revenue">Rp 0</strong>
+          <span class="stat-note" id="stat-total-tx">0 transaksi berhasil</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Pembelian Unit</span>
+          <strong class="stat-value" id="stat-pembelian">Rp 0</strong>
+          <span class="stat-note">Penjualan unit selesai</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Biaya Layanan</span>
+          <strong class="stat-value" id="stat-biaya-layanan">Rp 0</strong>
+          <span class="stat-note">Jasa cari device &amp; titip jual</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Menunggu Pembayaran</span>
+          <strong class="stat-value" id="stat-pending">Rp 0</strong>
+          <span class="stat-note" id="stat-pending-count">0 transaksi menunggu</span>
+        </article>
+      </section>
+
+      <section class="admin-section">
+        <div class="admin-section-header">
+          <h2 class="admin-section-title">Pendapatan per Bulan</h2>
+        </div>
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Bulan</th>
+                <th>Pembelian Unit</th>
+                <th>Biaya Layanan</th>
+                <th>Jumlah Transaksi</th>
+                <th>Total Pendapatan</th>
+              </tr>
+            </thead>
+            <tbody id="monthly-body">
+              <tr><td colspan="5" style="text-align:center; color: var(--color-text-muted); padding: 24px;">Memuat laporan...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="admin-section">
+        <div class="admin-section-header">
+          <h2 class="admin-section-title">Ringkasan per Metode Pembayaran</h2>
+        </div>
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Metode</th>
+                <th>Jumlah Transaksi</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="method-body">
+              <tr><td colspan="3" style="text-align:center; color: var(--color-text-muted); padding: 24px;">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="admin-section">
+        <div class="admin-section-header">
+          <h2 class="admin-section-title">Riwayat Transaksi Terbaru</h2>
+        </div>
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Pelanggan</th>
+                <th>Jenis &amp; Catatan</th>
+                <th>Metode</th>
+                <th>Nominal</th>
+                <th>Tanggal Bayar</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recent-body">
+              <tr><td colspan="7" style="text-align:center; color: var(--color-text-muted); padding: 24px;">Memuat transaksi...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const typeLabels = {
+      pembelian: 'Pembelian',
+      biaya_layanan: 'Biaya Layanan',
+      pencairan_titip_jual: 'Pencairan Titip Jual',
+      refund: 'Refund'
+    };
+
+    const methodLabels = {
+      cod: 'COD',
+      rekber: 'Rekber',
+      transfer: 'Transfer'
+    };
+
+    const statusLabels = {
+      menunggu: { text: 'Menunggu', badgeClass: 'badge badge-warning' },
+      berhasil: { text: 'Berhasil', badgeClass: 'badge badge-success' },
+      gagal: { text: 'Gagal', badgeClass: 'badge' },
+      dikembalikan: { text: 'Dikembalikan', badgeClass: 'badge badge-primary' }
+    };
+
+    const alertBox = document.getElementById('alert-box');
+    const fromInput = document.getElementById('filter-from');
+    const toInput = document.getElementById('filter-to');
+    const applyBtn = document.getElementById('apply-filter-btn');
+    const monthlyBody = document.getElementById('monthly-body');
+    const methodBody = document.getElementById('method-body');
+    const recentBody = document.getElementById('recent-body');
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatRupiah(angka) {
+      return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+    }
+
+    function formatMonth(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || '-';
+      const [year, month] = ym.split('-').map(Number);
+      const d = new Date(year, month - 1, 1);
+      return d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+    }
+
+    function formatDate(value) {
+      if (!value) return '-';
+      const d = new Date(String(value).replace(' ', 'T'));
+      if (isNaN(d.getTime())) return value;
+      return d.toLocaleString('id-ID', {
+        day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+    }
+
+    function showAlert(type, message) {
+      alertBox.className = `alert alert-${type} is-visible`;
+      alertBox.textContent = message;
+    }
+
+    function clearAlert() {
+      alertBox.className = 'alert';
+      alertBox.textContent = '';
+    }
+
+    async function checkAdminSession() {
+      try {
+        const res = await fetch('../../api/auth/me.php', { credentials: 'same-origin' });
+        if (res.status === 401 || res.status === 403) {
+          window.location.href = '../login.html';
+          return false;
+        }
+        const json = await res.json();
+        if (json.data?.user?.role !== 'admin') {
+          window.location.href = '../../index.html';
+          return false;
+        }
+        return true;
+      } catch (err) {
+        showAlert('error', 'Gagal memverifikasi sesi admin.');
+        return false;
+      }
+    }
+
+    function renderSummary(summary) {
+      document.getElementById('stat-total-revenue').textContent = formatRupiah(summary.total_revenue);
+      document.getElementById('stat-total-tx').textContent = `${Number(summary.total_transactions || 0)} transaksi berhasil`;
+      document.getElementById('stat-pembelian').textContent = formatRupiah(summary.pembelian_revenue);
+      document.getElementById('stat-biaya-layanan').textContent = formatRupiah(summary.biaya_layanan_revenue);
+      document.getElementById('stat-pending').textContent = formatRupiah(summary.pending_amount);
+      document.getElementById('stat-pending-count').textContent = `${Number(summary.pending_count || 0)} transaksi menunggu`;
+    }
+
+    function renderMonthly(rows) {
+      if (!Array.isArray(rows) || rows.length === 0) {
+        monthlyBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--color-text-muted); padding: 24px;">Belum ada pendapatan berhasil pada periode ini.</td></tr>';
+        return;
+      }
+
+      monthlyBody.innerHTML = rows.map((row) => `
+        <tr>
+          <td><strong>${escapeHtml(formatMonth(row.bulan))}</strong></td>
+          <td>${formatRupiah(row.pembelian)}</td>
+          <td>${formatRupiah(row.biaya_layanan)}</td>
+          <td>${Number(row.transaksi_count || 0)}</td>
+          <td><strong>${formatRupiah(row.total)}</strong></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderByMethod(rows) {
+      if (!Array.isArray(rows) || rows.length === 0) {
+        methodBody.innerHTML = '<tr><td colspan="3" style="text-align:center; color: var(--color-text-muted); padding: 24px;">Belum ada transaksi berhasil pada periode ini.</td></tr>';
+        return;
+      }
+
+      methodBody.innerHTML = rows.map((row) => `
+        <tr>
+          <td><strong>${escapeHtml(methodLabels[row.method] || row.method)}</strong></td>
+          <td>${Number(row.transaksi_count || 0)}</td>
+          <td><strong>${formatRupiah(row.total)}</strong></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderRecentTransactions(rows) {
+      if (!Array.isArray(rows) || rows.length === 0) {
+        recentBody.innerHTML = '<tr><td colspan="7" style="text-align:center; color: var(--color-text-muted); padding: 24px;">Tidak ada transaksi pada periode ini.</td></tr>';
+        return;
+      }
+
+      recentBody.innerHTML = rows.map((tx) => {
+        const meta = statusLabels[tx.status] || { text: tx.status, badgeClass: 'badge' };
+        const isOut = tx.type === 'refund' || tx.type === 'pencairan_titip_jual';
+        return `
+          <tr>
+            <td>#${Number(tx.id)}</td>
+            <td><strong>${escapeHtml(tx.customer_name)}</strong></td>
+            <td style="white-space: normal; min-width: 200px;">
+              <strong>${escapeHtml(typeLabels[tx.type] || tx.type)}</strong><br>
+              <span style="font-size: var(--text-caption); color: var(--color-text-muted);">${escapeHtml(tx.note || '-')}</span>
+            </td>
+            <td>${escapeHtml(methodLabels[tx.method] || tx.method)}</td>
+            <td><strong>${isOut ? '- ' : ''}${formatRupiah(tx.amount)}</strong></td>
+            <td>${escapeHtml(formatDate(tx.paid_at))}</td>
+            <td><span class="${escapeHtml(meta.badgeClass)}">${escapeHtml(meta.text)}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function loadReport() {
+      clearAlert();
+      const from = fromInput.value;
+      const to = toInput.value;
+
+      if (from && to && from > to) {
+        showAlert('error', 'Tanggal mulai tidak boleh melebihi tanggal akhir.');
+        return;
+      }
+
+      const params = new URLSearchParams();
+      if (from) params.set('from', from);
+      if (to) params.set('to', to);
+
+      applyBtn.disabled = true;
+      applyBtn.textContent = 'Memuat...';
+
+      try {
+        const qs = params.toString();
+        const url = '../../api/admin/report_revenue.php' + (qs ? `?${qs}` : '');
+        const res = await fetch(url, { credentials: 'same-origin' });
+
+        if (res.status === 401 || res.status === 403) {
+          window.location.href = '../login.html';
+          return;
+        }
+
+        const json = await res.json();
+        if (!res.ok || json.error || !json.data) {
+          throw new Error(json.error?.message || 'Gagal memuat laporan pendapatan.');
+        }
+
+        renderSummary(json.data.summary || {});
+        renderMonthly(json.data.monthly || []);
+        renderByMethod(json.data.by_method || []);
+        renderRecentTransactions(json.data.recent_transactions || []);
+      } catch (err) {
+        showAlert('error', err.message || 'Gagal terhubung ke server.');
+      } finally {
+        applyBtn.disabled = false;
+        applyBtn.textContent = 'Terapkan';
+      }
+    }
+
+    document.getElementById('filter-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      loadReport();
+    });
+
+    document.getElementById('reset-filter-btn').addEventListener('click', () => {
+      fromInput.value = '';
+      toInput.value = '';
+      loadReport();
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', async (event) => {
+      event.preventDefault();
+      try {
+        await fetch('../../api/auth/logout.php', { method: 'POST', credentials: 'same-origin' });
+      } finally {
+        window.location.href = '../login.html';
+      }
+    });
+
+    (async () => {
+      const ok = await checkAdminSession();
+      if (ok) {
+        await loadReport();
+      }
+    })();
+  </script>
+</body>
+</html>
