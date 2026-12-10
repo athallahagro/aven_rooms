@@ -174,6 +174,10 @@
     const submitBtn = document.getElementById('submit-btn');
 
     let selectedFiles = [];
+    let existingPhotos = [];
+    let deletedPhotoIds = [];
+    let loadedUnit = null;
+    let deletedQcIds = [];
     let qcItems = [
       { label: 'Layar & True Tone normal', is_passed: true },
       { label: 'Face ID / Touch ID berfungsi', is_passed: true },
@@ -185,6 +189,8 @@
       document.getElementById('page-title').textContent = 'Ubah Data Unit';
       document.getElementById('page-subtitle').textContent = 'Perbarui harga, status ketersediaan, foto, atau hasil QC unit.';
       submitBtn.textContent = 'Simpan Perubahan';
+      qcItems = [];
+      renderQcList();
       loadUnitDetail(editUnitId);
     }
 
@@ -196,21 +202,65 @@
     });
 
     function renderPhotoPreviews() {
-      photoPreviewGrid.innerHTML = '';
-      selectedFiles.forEach((file, index) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const item = document.createElement('div');
-          item.className = 'photo-preview-item';
-          item.innerHTML = `
-            <img src="${e.target.result}" alt="Pratinjau foto ${index + 1}">
-            <button type="button" class="photo-remove-btn" aria-label="Hapus foto" onclick="removePhoto(${index})">&times;</button>
-          `;
-          photoPreviewGrid.appendChild(item);
-        };
-        reader.readAsDataURL(file);
-      });
+  photoPreviewGrid.innerHTML = '';
+
+  existingPhotos.forEach((photo) => {
+    const item = document.createElement('div');
+    item.className = 'photo-preview-item';
+
+    const img = document.createElement('img');
+    img.src = `../../${photo.file_path}`;
+    img.alt = 'Foto perangkat tersimpan';
+
+    item.appendChild(img);
+
+    if (photo.id) {
+      const removeButton = document.createElement('button');
+      removeButton.type = 'button';
+      removeButton.className = 'photo-remove-btn';
+      removeButton.setAttribute('aria-label', 'Tandai foto lama untuk dihapus');
+      removeButton.textContent = '×';
+      removeButton.addEventListener('click', () => removeExistingPhoto(photo.id));
+      item.appendChild(removeButton);
     }
+    photoPreviewGrid.appendChild(item);
+  });
+
+  selectedFiles.forEach((file, index) => {
+    const reader = new FileReader();
+
+    reader.onload = (event) => {
+      const item = document.createElement('div');
+      item.className = 'photo-preview-item';
+
+      item.innerHTML = `
+        <img src="${event.target.result}" alt="Pratinjau foto ${index + 1}">
+        <button
+          type="button"
+          class="photo-remove-btn"
+          aria-label="Hapus foto baru"
+          onclick="removePhoto(${index})"
+        >&times;</button>
+      `;
+
+      photoPreviewGrid.appendChild(item);
+    };
+
+    reader.readAsDataURL(file);
+  });
+}
+
+function removeExistingPhoto(photoId) {
+  const id = Number(photoId);
+  if (!id) return;
+
+  if (!deletedPhotoIds.includes(id)) {
+    deletedPhotoIds.push(id);
+  }
+
+  existingPhotos = existingPhotos.filter((photo) => Number(photo.id) !== id);
+  renderPhotoPreviews();
+}
 
     function removePhoto(index) {
       selectedFiles.splice(index, 1);
@@ -251,7 +301,13 @@
       qcItems[index].label = value.trim();
     }
 
-    function removeQcItem(index) {
+     function removeQcItem(index) {
+      const item = qcItems[index];
+
+      if (item.id) {
+        deletedQcIds.push(item.id);
+      }
+
       qcItems.splice(index, 1);
       renderQcList();
     }
@@ -261,6 +317,17 @@
       renderQcList();
     });
 
+      function setSelectValue(selectId, value, fallbackValue) {
+    const select = document.getElementById(selectId);
+    const targetValue = value || fallbackValue;
+
+    if (!Array.from(select.options).some((option) => option.value === targetValue)) {
+      select.add(new Option(targetValue, targetValue));
+    }
+
+    select.value = targetValue;
+  }
+
     async function loadUnitDetail(id) {
       try {
         const res = await fetch(`../../api/units/detail.php?id=${encodeURIComponent(id)}`);
@@ -268,102 +335,254 @@
         const json = await res.json();
         const unit = json.data;
         if (!unit) return;
+        loadedUnit = unit;
 
-        document.getElementById('category_id').value = unit.category_id || '1';
+        existingPhotos = Array.isArray(unit.photos) ? unit.photos : [];
+
+        try {
+          const photosRes = await fetch(
+            `../../api/units/photos.php?unit_id=${encodeURIComponent(id)}`
+          );
+          const photosJson = await photosRes.json();
+
+          if (photosRes.ok && Array.isArray(photosJson.data?.items)) {
+            existingPhotos = photosJson.data.items;
+          }
+        } catch (err) {
+          console.error('Gagal memuat daftar foto:', err);
+        }
+
+        renderPhotoPreviews();
+
+                const categoryIdByName = {
+          iPhone: '1',
+          iPad: '2',
+          MacBook: '3',
+          Android: '4',
+          Laptop: '5'
+        };
+
+        document.getElementById('category_id').value =
+          String(unit.category_id || categoryIdByName[unit.category] || '');
         document.getElementById('name').value = unit.name || '';
         document.getElementById('price').value = unit.price || '';
         document.getElementById('color').value = unit.color || '';
-        document.getElementById('origin').value = unit.origin || 'Eks iBox';
-        document.getElementById('completeness').value = unit.completeness || 'Fullset (Dus + Kabel)';
+        setSelectValue('origin', unit.origin, 'Eks iBox');
+        setSelectValue('completeness', unit.completeness, 'Fullset (Dus + Kabel)');
         document.getElementById('battery_health').value = unit.battery_health || '';
         document.getElementById('status').value = unit.status || 'ready';
 
-        if (Array.isArray(unit.qc_items) && unit.qc_items.length > 0) {
-          qcItems = unit.qc_items.map((qc) => ({
-            label: qc.label || qc.description,
-            is_passed: Boolean(Number(qc.is_passed))
-          }));
-          renderQcList();
-        }
+              const qcRes = await fetch(
+        `../../api/units/qc.php?unit_id=${encodeURIComponent(id)}`
+      );
+      const qcJson = await qcRes.json();
+
+      if (qcRes.ok && Array.isArray(qcJson.data?.items)) {
+        qcItems = qcJson.data.items.map((qc) => ({
+          id: Number(qc.id),
+          label: qc.label || '',
+          note: qc.note || null,
+          is_passed: Boolean(Number(qc.is_passed))
+        }));
+
+        renderQcList();
+      }
       } catch (err) {
         console.error('Gagal memuat detail unit:', err);
       }
     }
 
     unitForm.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      alertBox.className = 'alert';
+  event.preventDefault();
+  if (isEditMode && !loadedUnit) {
+  alertBox.className = 'alert alert-error is-visible';
+  alertBox.textContent = 'Tunggu sampai data unit selesai dimuat, lalu coba simpan lagi.';
+  return;
+}
+  alertBox.className = 'alert';
 
-      const name = document.getElementById('name').value.trim();
-      const price = document.getElementById('price').value.trim();
-      const categoryId = document.getElementById('category_id').value;
+  const name = document.getElementById('name').value.trim();
+  const price = document.getElementById('price').value.trim();
+  const categoryId = document.getElementById('category_id').value;
+  const batteryHealth = document.getElementById('battery_health').value;
 
-      if (!categoryId || !name || !price) {
-        alertBox.className = 'alert alert-error is-visible';
-        alertBox.textContent = 'Kategori, nama perangkat, dan harga jual wajib diisi.';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        return;
-      }
+  if (!categoryId || !name || !price) {
+    alertBox.className = 'alert alert-error is-visible';
+    alertBox.textContent = 'Kategori, nama perangkat, dan harga jual wajib diisi.';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
 
-      const formData = new FormData(unitForm);
-      if (isEditMode) {
-        formData.append('id', editUnitId);
-      }
+  const payload = {
+    category_id: Number(categoryId),
+    name,
+    price: Number(price),
+    color: document.getElementById('color').value.trim() || null,
+    origin: document.getElementById('origin').value || null,
+    completeness: document.getElementById('completeness').value || null,
+    battery_health: batteryHealth === '' ? null : Number(batteryHealth),
+    status: document.getElementById('status').value,
+    storage: loadedUnit?.storage ?? null,
+    network: loadedUnit?.network ?? null,
+    condition_notes: loadedUnit?.condition_notes ?? null
+  };
 
-      formData.delete('photos[]');
-      selectedFiles.forEach((file) => {
-        formData.append('photos[]', file);
-      });
+  if (isEditMode) {
+    payload.id = Number(editUnitId);
+  }
 
-      const validQcItems = qcItems.filter((item) => item.label.trim() !== '');
-      formData.append('qc_items', JSON.stringify(validQcItems));
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Menyimpan...';
 
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Menyimpan...';
+  const endpoint = isEditMode
+    ? '../../api/admin/units_update.php'
+    : '../../api/admin/units_create.php';
 
-      const endpoint = isEditMode
-        ? '../../api/admin/units_update.php'
-        : '../../api/admin/units_create.php';
+  try {
+    const res = await fetch(endpoint, {
+      method: isEditMode ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const json = await res.json();
 
+    if (!res.ok || json.error) {
+      alertBox.className = 'alert alert-error is-visible';
+      alertBox.textContent = json.error?.message || 'Gagal menyimpan data unit.';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    const unitId = isEditMode
+      ? Number(editUnitId)
+      : Number(json.data?.unit_id);
+
+    if (!unitId) {
+      throw new Error('Data unit tersimpan, tetapi ID unit tidak ditemukan untuk upload foto.');
+    }
+
+    let photoError = '';
+
+    for (const [index, file] of selectedFiles.entries()) {
       try {
-        const res = await fetch(endpoint, {
+        const photoData = new FormData();
+        photoData.append('unit_id', String(unitId));
+        photoData.append('sort_order', String(index));
+        photoData.append('file', file);
+
+        const photoRes = await fetch('../../api/admin/units_upload.php', {
           method: 'POST',
-          body: formData
+          body: photoData
         });
-        const json = await res.json();
+        const photoJson = await photoRes.json();
 
-        if (!res.ok || json.error) {
-          alertBox.className = 'alert alert-error is-visible';
-          alertBox.textContent = json.error?.message || 'Gagal menyimpan data unit.';
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-          return;
+        if (!photoRes.ok || photoJson.error) {
+          photoError = `foto ke-${index + 1} gagal: ${photoJson.error?.message || 'upload ditolak'}`;
+          break;
         }
-
-        alertBox.className = 'alert alert-success is-visible';
-        alertBox.textContent = isEditMode ? 'Perubahan unit berhasil disimpan.' : 'Unit baru berhasil ditambahkan.';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-
-        setTimeout(() => {
-          window.location.href = 'units.html';
-        }, 1000);
-      } catch (err) {
-        alertBox.className = 'alert alert-error is-visible';
-        alertBox.textContent = 'Gagal terhubung ke server. Pastikan endpoint API backend sudah aktif.';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = isEditMode ? 'Simpan Perubahan' : 'Simpan Unit';
+      } catch {
+        photoError = `foto ke-${index + 1} gagal diunggah karena koneksi`;
+        break;
       }
-    });
+    }
 
-    document.getElementById('logout-btn').addEventListener('click', async (event) => {
-      event.preventDefault();
-      try {
-        await fetch('../../api/auth/logout.php', { method: 'POST' });
-      } finally {
-        window.location.href = '../login.html';
+       if (photoError) {
+      alertBox.className = 'alert alert-error is-visible';
+      alertBox.textContent =
+        `Data unit tersimpan, tetapi ${photoError}. Jangan kirim form tambah ini lagi; buka daftar unit dan edit unit tersebut untuk mencoba upload foto.`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+        try {
+      for (const photoId of deletedPhotoIds) {
+  const deletePhotoRes = await fetch('../../api/admin/units_photo_delete.php', {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: photoId })
+  });
+  const deletePhotoJson = await deletePhotoRes.json();
+
+  if (!deletePhotoRes.ok || deletePhotoJson.error) {
+    throw new Error(
+      deletePhotoJson.error?.message || 'Gagal menghapus foto lama.'
+    );
+  }
+}
+
+      for (const qcId of deletedQcIds) {
+        const deleteRes = await fetch('../../api/admin/qc_delete.php', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: Number(qcId) })
+        });
+        const deleteJson = await deleteRes.json();
+
+        if (!deleteRes.ok || deleteJson.error) {
+          throw new Error(deleteJson.error?.message || 'Gagal menghapus item QC.');
+        }
       }
-    });
+
+      for (const item of qcItems) {
+        const label = item.label.trim();
+        if (!label) continue;
+
+        const hasId = Number.isInteger(item.id) && item.id > 0;
+        const qcEndpoint = hasId
+          ? '../../api/admin/qc_update.php'
+          : '../../api/admin/qc_create.php';
+
+        const qcPayload = hasId
+          ? {
+              id: item.id,
+              label,
+              is_passed: item.is_passed,
+              note: item.note ?? null
+            }
+          : {
+              unit_id: unitId,
+              label,
+              is_passed: item.is_passed,
+              note: item.note ?? null
+            };
+
+        const qcRes = await fetch(qcEndpoint, {
+          method: hasId ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(qcPayload)
+        });
+        const qcJson = await qcRes.json();
+
+        if (!qcRes.ok || qcJson.error) {
+          throw new Error(qcJson.error?.message || 'Gagal menyimpan item QC.');
+        }
+      }
+    } catch (qcErr) {
+      alertBox.className = 'alert alert-error is-visible';
+      alertBox.textContent =
+       `Data unit dan foto baru sudah tersimpan, tetapi proses foto lama atau QC gagal: ${qcErr.message}. Cek ulang unit sebelum mencoba lagi.`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    alertBox.className = 'alert alert-success is-visible';
+    alertBox.textContent = isEditMode
+      ? 'Perubahan unit, foto, dan QC berhasil disimpan.'
+      : 'Unit, foto, dan QC berhasil ditambahkan.';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    setTimeout(() => {
+      window.location.href = 'units.html';
+    }, 1000);
+  } catch (err) {
+    alertBox.className = 'alert alert-error is-visible';
+    alertBox.textContent = err.message || 'Gagal terhubung ke server.';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = isEditMode ? 'Simpan Perubahan' : 'Simpan Unit';
+  }
+});
 
     renderQcList();
   </script>

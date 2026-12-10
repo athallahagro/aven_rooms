@@ -34,7 +34,7 @@
                         <input type="password" id="password" name="password" class="form-input" placeholder="Masukkan kata sandi" required autocomplete="current-password">
                         <span id="error-password" class="form-error-text"></span>
                     </div>
-                    <button type="submit" id="sumit-btn" class="btn btn-primary btn-full">
+                    <button type="submit" id="submit-btn" class="btn btn-primary btn-full">
                         Masuk
                     </button>
                 </form>
@@ -52,19 +52,29 @@
             function resetErrors() {
                 alertBox.className = 'alert';
                 alertBox.textContent = '';
-                ['email', 'password'].forEach(field => {
-                    const inputEl = document.getElementById(field);
-                    const errorText = document.getElementById(`error-${field}`);
-                    input.classList.remove('is-error');
-                    input.classList.remove('is-visible');
-                    errorText.textContent = '';
+
+                ['email', 'password'].forEach((field) => {
+                const inputEl = document.getElementById(field);
+                const errorText = document.getElementById(`error-${field}`);
+
+                inputEl.classList.remove('is-error');
+                errorText.textContent = '';
                 });
             }
 
-            function showAlert(type,message) {
-                alertBox.className = 'alert alert-${type} is-visible';
+            function showAlert(type, message) {
+                alertBox.className = `alert alert-${type} is-visible`;
                 alertBox.textContent = message;
             }
+
+            function showFieldError(field, message) {
+                const inputEl = document.getElementById(field);
+                const errorText = document.getElementById(`error-${field}`);
+
+                inputEl.classList.add('is-error');
+                errorText.textContent = message;
+            }
+
             loginForm.addEventListener('submit', async (event) => {
                 event.preventDefault();
                 resetErrors();
@@ -72,60 +82,44 @@
                 const email = document.getElementById('email').value.trim();
                 const password = document.getElementById('password').value;
 
-                let hasClientError = false;
-                if (!email) {
-                    showFieldError('email', 'Email wajib diisi.');
-                    hasClientError = true;
+                if (!email || !password) {
+                if (!email) showFieldError('email', 'Email wajib diisi.');
+                if (!password) showFieldError('password', 'Kata sandi wajib diisi.');
+                return;
                 }
-                if (!password) {
-                    showFieldError('password', 'Kata sandi wajib diisi.');
-                    hasClientError = true;
-                }
-                if (hasClientError) {
-                    return;
-                
+
                 submitBtn.disabled = true;
                 submitBtn.textContent = 'Memproses...';
 
                 try {
-                    const response = await fetch('../api/login.php', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({ email , passwaord })
-                    });
+                const response = await fetch('../api/auth/login.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
 
-                    const result = await response.json();
+                const result = await response.json();
 
-                    if (response.ok || result.error) {
-                        const err = result.error || {};
-                        if (err.code === 'VALIDATION' && err.details) {
-                            Pbject.entries(err.details).forEach(([field, msg])) => {
-                                showFieldError)field, msg);
-                            });
-                        } else {
-                            showAlert('error', err.message || 'Email atau kata sandi salah.');
-                            }
-                            return;
-                        }
-                        showAlert('success', 'Berhasil masuk. Mengalihkan halaman...');
-                        const userRole = result.data?.role;
+                if (!response.ok || result.error) {
+                    showAlert('error', result.error?.message || 'Email atau kata sandi salah.');
+                    return;
+                }
 
-                        setTimeout(() => {
-                            if (ueserRole === 'admin') {
-                                window.location.href = 'admin/dashboard.html';
-                            } else {
-                                window.location.href = '../index.html';
-                            }
-                        }, 800);
+                const userRole = result.data?.user?.role;
+                showAlert('success', 'Berhasil masuk. Mengalihkan halaman...');
 
-                    } catch (error) {
-                        showAlert('error', 'gagal terhubung ke server. Pastikan Apache dan MySQL aktif.');
-                    } finally {
-                        submitBtn.disabled = false;
-                        submitBtn.textContent = 'Masuk';
-                    }
-        </script>
+                setTimeout(() => {
+                    window.location.href = userRole === 'admin'
+                    ? 'admin/index.html'
+                    : '../index.html';
+                }, 800);
+                } catch (error) {
+                showAlert('error', 'Gagal terhubung ke server. Pastikan Apache dan MySQL aktif.');
+                } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Masuk';
+                }
+            });
+            </script>
     </body>
 </html>

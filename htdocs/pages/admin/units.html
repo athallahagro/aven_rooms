@@ -99,12 +99,7 @@
   </div>
 
   <script>
-    let unitsData = [
-      { id: 1, name: 'iPhone 13 128GB', category: 'iPhone', condition: 'BH 87% · Fullset · Eks iBox', price: 5200000, status: 'ready' },
-      { id: 2, name: 'iPad Gen 9 64GB Wi-Fi', category: 'iPad', condition: 'Fullset · Mulus', price: 3800000, status: 'ready' },
-      { id: 3, name: 'MacBook Air M1 8/256GB', category: 'MacBook', condition: 'BH 91% · Eks iBox', price: 8400000, status: 'booked' }
-    ];
-
+    let unitsData = [];
     let unitIdToDelete = null;
 
     const tableBody = document.getElementById('units-table-body');
@@ -190,16 +185,42 @@
 
     document.getElementById('cancel-delete-btn').addEventListener('click', closeDeleteModal);
 
-    document.getElementById('confirm-delete-btn').addEventListener('click', () => {
-      if (unitIdToDelete === null) return;
-      unitsData = unitsData.filter((u) => u.id !== unitIdToDelete);
-      renderTable();
-      closeDeleteModal();
+    document.getElementById('confirm-delete-btn').addEventListener('click', async () => {
+  if (unitIdToDelete === null) return;
 
-      alertBox.className = 'alert alert-success is-visible';
-      alertBox.textContent = 'Unit berhasil dihapus dari daftar.';
-      setTimeout(() => { alertBox.className = 'alert'; }, 3000);
+  const confirmButton = document.getElementById('confirm-delete-btn');
+  confirmButton.disabled = true;
+
+  try {
+    const res = await fetch('../../api/admin/units_delete.php', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: Number(unitIdToDelete) })
     });
+    const json = await res.json();
+
+    if (!res.ok || json.error) {
+      throw new Error(json.error?.message || 'Gagal menghapus unit.');
+    }
+
+    unitsData = unitsData.filter(
+      (unit) => Number(unit.id) !== Number(unitIdToDelete)
+    );
+    renderTable();
+    closeDeleteModal();
+
+    alertBox.className = 'alert alert-success is-visible';
+    alertBox.textContent = 'Unit berhasil dihapus.';
+    setTimeout(() => {
+      alertBox.className = 'alert';
+    }, 3000);
+  } catch (err) {
+    alertBox.className = 'alert alert-error is-visible';
+    alertBox.textContent = err.message || 'Gagal terhubung ke server.';
+  } finally {
+    confirmButton.disabled = false;
+  }
+});
 
     searchInput.addEventListener('input', renderTable);
     statusFilter.addEventListener('change', renderTable);
