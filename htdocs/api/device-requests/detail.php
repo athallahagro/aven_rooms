@@ -14,7 +14,7 @@ $pdo = db();
 $st = $pdo->prepare(
     'SELECT id, device_name, storage, color, origin_pref, budget_max, criteria,
             service_fee, status, found_unit_id, created_at, updated_at
-     FROM device_request WHERE id = ? AND user_id = ?'
+     FROM device_requests WHERE id = ? AND user_id = ?'
 );
 $st->execute([$id, $userId]);
 $req = $st->fetch();

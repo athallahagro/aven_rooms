@@ -1,0 +1,81 @@
+/* ini buat login sama daftar */
+.auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: var(--space-lg) var(--space-md);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 560px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-xl) var(--space-lg);
+}
+
+.auth-header {
+    margin-bottom: var(--space-lg);
+}
+
+.auth-back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: var(--text-body-md);
+    color: var(--color-text-muted);
+    text-decoration: none;
+    font-weight: 500;
+    margin-bottom: var(--space-md);
+    min-height: 44px;
+}
+
+.auth-back:hover {
+    color: var(--color-primary);
+}
+
+.auth-title {
+    font-size: var(--text-headline-md);
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--color-text);
+    margin-bottom: var(--space-xs);
+}
+
+.auth-subtitle {
+    font-size: var(--text-body-md);
+    color: var(--color-text-muted);
+}
+
+.auth-card form .btn-primary {
+  margin-top: var(--space-md);
+}
+
+.auth-footer {
+    margin-top: var(--space-lg);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-border);
+    text-align: center;
+    font-size: var(--text-body-md);
+    color: var(--color-text-muted);
+}
+
+.auth-link {
+    color: var(--color-primary);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.auth-link:hover {
+    color: var(--color-primary-dark);
+    text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+    .auth-card {
+        padding: var(--space-xxl) var(--space-xl);
+    }
+}
