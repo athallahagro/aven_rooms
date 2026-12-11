@@ -54,6 +54,8 @@
         <p class="admin-subtitle">Pantau semua pembayaran: pembelian unit, biaya jasa cari device, pencairan titip jual, dan refund.</p>
       </header>
 
+      <div id="alert-box" class="alert" role="alert"></div>
+
       <section class="stat-grid" aria-label="Ringkasan Transaksi">
         <article class="stat-card">
           <span class="stat-label">Total Berhasil</span>
@@ -110,6 +112,7 @@
               </tr>
             </thead>
             <tbody id="tx-table-body">
+              <tr><td colspan="7" style="text-align:center; color: var(--color-text-muted); padding: 24px;">Memuat transaksi...</td></tr>
             </tbody>
           </table>
         </div>
@@ -118,14 +121,8 @@
   </div>
 
   <script>
-    // Data contoh (mengikuti seed_dev.sql). Ganti dengan data API setelah endpoint siap.
-    let transactionsData = [
-      { id: 1, customer_name: 'Sari Wulandari', type: 'pembelian', amount: 5800000, method: 'rekber', status: 'berhasil', paid_at: '2026-12-03T14:00:00', note: 'Pembelian iPhone 12' },
-      { id: 2, customer_name: 'Sari Wulandari', type: 'biaya_layanan', amount: 200000, method: 'transfer', status: 'berhasil', paid_at: '2026-12-03T14:30:00', note: 'Biaya jasa cari device' },
-      { id: 3, customer_name: 'Budi Santoso', type: 'pembelian', amount: 3100000, method: 'rekber', status: 'berhasil', paid_at: '2026-10-31T10:00:00', note: 'Pembelian iPhone XR' },
-      { id: 4, customer_name: 'Budi Santoso', type: 'pembelian', amount: 14500000, method: 'cod', status: 'menunggu', paid_at: null, note: 'COD belum dilakukan' },
-      { id: 5, customer_name: 'Budi Santoso', type: 'biaya_layanan', amount: 500000, method: 'transfer', status: 'menunggu', paid_at: null, note: 'Biaya jasa cari device' }
-    ];
+    let transactionsData = [];
+    let revenueSummary = {};
 
     const typeLabels = {
       pembelian: 'Pembelian',
@@ -143,32 +140,61 @@
       dikembalikan: { text: 'Dikembalikan', badgeClass: 'badge badge-primary' }
     };
 
+    const alertBox = document.getElementById('alert-box');
     const tableBody = document.getElementById('tx-table-body');
     const searchInput = document.getElementById('search-tx');
     const typeFilter = document.getElementById('filter-type');
     const statusFilter = document.getElementById('filter-status');
 
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showAlert(type, message) {
+      alertBox.className = `alert alert-${type} is-visible`;
+      alertBox.textContent = message;
+    }
+
     function formatRupiah(angka) {
-      return 'Rp ' + Number(angka).toLocaleString('id-ID');
+      return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
     }
 
     function formatDate(value) {
       if (!value) return '-';
-      const d = new Date(value);
-      if (isNaN(d)) return value;
+      const d = new Date(String(value).replace(' ', 'T'));
+      if (isNaN(d.getTime())) return value;
       return d.toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     }
 
-    function renderStats() {
-      const sum = (list) => list.reduce((total, tx) => total + Number(tx.amount), 0);
-      const success = transactionsData.filter((tx) => tx.status === 'berhasil');
-      const pending = transactionsData.filter((tx) => tx.status === 'menunggu');
-      const fee = success.filter((tx) => tx.type === 'biaya_layanan');
+    async function checkAdminSession() {
+      try {
+        const res = await fetch('../../api/auth/me.php', { credentials: 'same-origin' });
+        if (res.status === 401 || res.status === 403) {
+          window.location.href = '../login.html';
+          return false;
+        }
+        const json = await res.json();
+        if (json.data?.user?.role !== 'admin') {
+          window.location.href = '../../index.html';
+          return false;
+        }
+        return true;
+      } catch (err) {
+        showAlert('error', 'Gagal memverifikasi sesi admin.');
+        return false;
+      }
+    }
 
-      document.getElementById('stat-success').textContent = formatRupiah(sum(success));
-      document.getElementById('stat-pending').textContent = formatRupiah(sum(pending));
-      document.getElementById('stat-fee').textContent = formatRupiah(sum(fee));
-      document.getElementById('stat-count').textContent = transactionsData.length;
+    function renderStats() {
+      document.getElementById('stat-success').textContent = formatRupiah(revenueSummary.total_revenue || 0);
+      document.getElementById('stat-pending').textContent = formatRupiah(revenueSummary.pending_amount || 0);
+      document.getElementById('stat-fee').textContent = formatRupiah(revenueSummary.biaya_layanan_revenue || 0);
+      document.getElementById('stat-count').textContent = String(transactionsData.length);
     }
 
     function renderTable() {
@@ -178,7 +204,7 @@
 
       const filtered = transactionsData.filter((tx) => {
         const matchKeyword =
-          tx.customer_name.toLowerCase().includes(keyword) ||
+          (tx.customer_name || '').toLowerCase().includes(keyword) ||
           (tx.note || '').toLowerCase().includes(keyword);
         const matchType = !selectedType || tx.type === selectedType;
         const matchStatus = !selectedStatus || tx.status === selectedStatus;
@@ -195,19 +221,42 @@
         const isOut = tx.type === 'refund' || tx.type === 'pencairan_titip_jual';
         return `
           <tr>
-            <td>#${tx.id}</td>
-            <td><strong>${tx.customer_name}</strong></td>
-            <td>
-              <strong>${typeLabels[tx.type] || tx.type}</strong><br>
-              <span style="font-size: var(--text-caption); color: var(--color-text-muted);">${tx.note || '-'}</span>
+            <td>#${Number(tx.id)}</td>
+            <td><strong>${escapeHtml(tx.customer_name)}</strong></td>
+            <td style="white-space: normal; min-width: 200px;">
+              <strong>${escapeHtml(typeLabels[tx.type] || tx.type)}</strong><br>
+              <span style="font-size: var(--text-caption); color: var(--color-text-muted);">${escapeHtml(tx.note || '-')}</span>
             </td>
-            <td>${methodLabels[tx.method] || tx.method}</td>
+            <td>${escapeHtml(methodLabels[tx.method] || tx.method)}</td>
             <td><strong>${isOut ? '- ' : ''}${formatRupiah(tx.amount)}</strong></td>
-            <td>${formatDate(tx.paid_at)}</td>
-            <td><span class="${meta.badgeClass}">${meta.text}</span></td>
+            <td>${escapeHtml(formatDate(tx.paid_at))}</td>
+            <td><span class="${escapeHtml(meta.badgeClass)}">${escapeHtml(meta.text)}</span></td>
           </tr>
         `;
       }).join('');
+    }
+
+    async function loadTransactions() {
+      tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; color: var(--color-text-muted); padding: 24px;">Memuat transaksi...</td></tr>';
+      try {
+        const res = await fetch('../../api/admin/report_revenue.php', { credentials: 'same-origin' });
+        if (res.status === 401 || res.status === 403) {
+          window.location.href = '../login.html';
+          return;
+        }
+        const json = await res.json();
+        if (!res.ok || json.error || !json.data) {
+          throw new Error(json.error?.message || 'Gagal memuat riwayat transaksi.');
+        }
+
+        revenueSummary = json.data.summary || {};
+        transactionsData = Array.isArray(json.data.recent_transactions) ? json.data.recent_transactions : [];
+        renderStats();
+        renderTable();
+      } catch (err) {
+        tableBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color: var(--color-error); padding: 24px;">${escapeHtml(err.message || 'Gagal memuat transaksi.')}</td></tr>`;
+        showAlert('error', err.message || 'Gagal memuat transaksi dari server.');
+      }
     }
 
     searchInput.addEventListener('input', renderTable);
@@ -217,14 +266,18 @@
     document.getElementById('logout-btn').addEventListener('click', async (event) => {
       event.preventDefault();
       try {
-        await fetch('../../api/auth/logout.php', { method: 'POST' });
+        await fetch('../../api/auth/logout.php', { method: 'POST', credentials: 'same-origin' });
       } finally {
         window.location.href = '../login.html';
       }
     });
 
-    renderStats();
-    renderTable();
+    (async () => {
+      const ok = await checkAdminSession();
+      if (ok) {
+        await loadTransactions();
+      }
+    })();
   </script>
 </body>
 </html>
