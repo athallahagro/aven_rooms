@@ -3,6 +3,7 @@ const statusEl = document.getElementById('katalog-status');
 const searchForm = document.getElementById('search-form');
 const searchInput = document.getElementById('search-input');
 const categoryFilter = document.getElementById('category-filter');
+const sortOrder = document.getElementById('sort-order');
 const loadMoreWrap = document.getElementById('load-more-wrap');
 const loadMoreBtn = document.getElementById('load-more-btn');
 
@@ -16,6 +17,7 @@ const FALLBACK_IMAGES = {
 
 let activeCategoryId = '';
 let activeQuery = '';
+let activeSort = sortOrder?.value || 'newest';
 let nextCursor = null;
 
 function formatRupiah(angka) {
@@ -83,6 +85,7 @@ async function loadUnits(append = false) {
   if (activeCategoryId) params.set('category_id', activeCategoryId);
   if (activeQuery) params.set('q', activeQuery);
   if (append && nextCursor) params.set('last_id', String(nextCursor));
+  if (activeSort) params.set('sort', activeSort);
 
   try {
     const res = await fetch(`../api/units/list.php?${params.toString()}`, {
@@ -135,6 +138,12 @@ categoryFilter.addEventListener('click', (event) => {
 searchForm.addEventListener('submit', (event) => {
   event.preventDefault();
   activeQuery = searchInput.value.trim();
+  nextCursor = null;
+  loadUnits(false);
+});
+
+sortOrder?.addEventListener('change', () => {
+  activeSort = sortOrder.value;
   nextCursor = null;
   loadUnits(false);
 });

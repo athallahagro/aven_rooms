@@ -94,8 +94,15 @@ body {
   margin: 20px 100px;
 }
 
-.back {
+.back,
+.back:visited {
+  color: #7e4f30;
   text-decoration: none;
+}
+
+.back:hover {
+  color: #55321e;
+  text-decoration: underline;
 }
 
 .back h4 {
