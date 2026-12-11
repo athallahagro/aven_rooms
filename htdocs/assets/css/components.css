@@ -98,6 +98,7 @@
 /* input password + tombol mata */
 .password-field {
   position: relative;
+  width: 100%;
 }
 
 .password-field .form-input {
