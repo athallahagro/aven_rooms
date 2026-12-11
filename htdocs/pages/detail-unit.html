@@ -1,0 +1,70 @@
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="../assets/css/detailUnit.css">
+    <title>Detail Unit</title>
+  </head>
+
+  <body>
+    <header class="header">
+      <nav class="navbarInti">
+        <a class="brand" href="#">
+        <img class="logo" src="../assets/img/logo%20aven.png">
+        <span>Aven Rooms</span>
+        </a>
+
+        <ul class="navlist">
+          <li><a href="beranda.html">Beranda</a></li>
+          <li><a href="katalog.html">Katalog</a></li>
+          <li><a href="Layanan.html">Layanan</a></li>
+          <li><a href="#">Aktivitas</a></li>
+          <li><a href="profil.html">Profil</a></li>
+        </ul>
+
+        <a class="btnMasuk" href="login.html">Masuk</a>
+      </nav>
+    </header>
+
+  
+    <main class="container detail-unit">
+      <a class="back" href="katalog.html">← Kembali ke Katalog</a>
+
+      <div class="detail-grid">
+        <section class="galeri-unit">
+  <img id="fotoUnit" class="foto-utama" alt="" hidden>
+  <div id="fotoPlaceholder" class="foto-placeholder">Memuat foto...</div>
+  <div id="thumbnailUnit" class="foto-thumbnail"></div>
+</section>
+
+<section class="info-unit">
+  <p id="statusUnit"></p>
+  <h1 id="namaUnit">Memuat unit...</h1>
+  <p id="hargaUnit" class="harga"></p>
+  <div class="badge-unit">
+    <span id="badgeBH" hidden></span>
+    <span id="badgeKelengkapan"></span>
+    <span id="badgeAsal"></span>
+  </div>
+  <p id="catatanKondisi"></p>
+  <a id="btnBooking" class="btn-booking" href="#">Booking / Beli</a>
+</section>
+
+<section class="spesifikasi-unit">
+  <h2>Spesifikasi</h2>
+  <p><span>Warna</span><span id="warnaUnit"></span></p>
+  <p><span>Memori</span><span id="memoriUnit"></span></p>
+  <p><span>Jaringan</span><span id="jaringanUnit"></span></p>
+</section>
+
+<section class="catatan-unit">
+  <h2>Checklist QC</h2>
+  <ul id="qcList"></ul>
+  <p id="minusUnit"></p>
+</section>
+      </div>
+    </main>
+    <script src="../assets/js/detail-unit.js" defer></script>
+  </body>
+</html>

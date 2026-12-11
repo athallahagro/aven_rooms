@@ -70,9 +70,9 @@ body {
 
 .se1 {
   max-width: 1120px;
-  height: 150px;
-  margin: 30px 100px;
-  margin-bottom: 0px;
+  min-height: 64px;
+  margin: 16px auto;
+  padding: 8px 24px;
 }
 
 .se1 h1 {
@@ -88,8 +88,9 @@ body {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   max-width: 1120px;
-  height: 100px;
-  margin: 5px 100px;
+  min-height: 64px;
+  margin: 16px auto;
+  padding: 8px 24px;
 }
 
 .kartu-layanan {
