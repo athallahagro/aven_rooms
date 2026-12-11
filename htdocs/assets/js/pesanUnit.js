@@ -231,6 +231,12 @@ formPemesanan?.addEventListener("submit", async (event) => {
       "success",
       `Pemesanan #${orderId} berhasil diajukan! Admin akan segera menghubungi WhatsApp ${wa} untuk konfirmasi.`
     );
+    statusBox.appendChild(document.createTextNode(" "));
+    const trackLink = document.createElement("a");
+    trackLink.href = `status-pesanan.html?id=${encodeURIComponent(orderId)}`;
+    trackLink.className = "alert-link";
+    trackLink.textContent = "Pantau Status Pesanan →";
+    statusBox.appendChild(trackLink);
     submitBtn.textContent = "Pemesanan Terkirim";
   } catch {
     showStatus("danger", "Gagal terhubung ke server. Periksa koneksi lalu coba lagi.");

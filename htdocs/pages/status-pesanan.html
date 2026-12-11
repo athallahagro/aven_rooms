@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Status Pesanan — Aven Rooms</title>
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css?v=2">
+  <link rel="stylesheet" href="../assets/css/status-pesanan.css">
+</head>
+<body>
+  <header class="header">
+    <nav class="navbarInti" aria-label="Navigasi utama">
+      <a class="brand" href="../index.html">
+        <img class="logo" src="../assets/img/logo%20aven.png" alt="">
+        <span>Aven Rooms</span>
+      </a>
+
+      <ul class="navlist">
+        <li><a href="../index.html">Beranda</a></li>
+        <li><a href="katalog.html">Katalog</a></li>
+        <li><a href="Layanan.html">Layanan</a></li>
+        <li><a href="status-pesanan.html" class="aktif" aria-current="page">Pesanan</a></li>
+        <li><a href="profil.html">Profil</a></li>
+      </ul>
+
+      <a class="btnMasuk" href="login.html">Masuk</a>
+    </nav>
+  </header>
+
+  <main class="halaman-pesanan">
+    <section class="header-pesanan">
+      <div>
+        <h1>Status Pesanan Saya</h1>
+        <p>Pantau perkembangan pemesanan unit, jadwal COD, dan status pembayaranmu secara real-time.</p>
+      </div>
+      <a href="katalog.html" class="btn btn-secondary">Jelajahi Katalog</a>
+    </section>
+
+    <div class="filter-pesanan" id="filter-pesanan" role="tablist" aria-label="Filter status pesanan">
+      <button type="button" class="aktif" data-status="all">Semua</button>
+      <button type="button" data-status="pending">Menunggu Konfirmasi</button>
+      <button type="button" data-status="confirmed">Dikonfirmasi / Siap COD</button>
+      <button type="button" data-status="completed">Selesai</button>
+      <button type="button" data-status="cancelled">Dibatalkan</button>
+    </div>
+
+    <div id="state-container" aria-live="polite"></div>
+    <section id="daftar-pesanan" class="daftar-pesanan" aria-live="polite"></section>
+  </main>
+
+  <footer class="footer">
+    <div>
+      <strong>Aven Rooms</strong>
+      <p>Marketplace gadget bekas dengan laporan kondisi transparan, COD Jakarta, dan Rekber aman.</p>
+    </div>
+
+    <nav aria-label="Tautan layanan">
+      <a href="katalog.html">Ready Stock</a>
+      <a href="Layanan.html">Titip Jual</a>
+      <a href="Layanan.html">Cari Device</a>
+    </nav>
+  </footer>
+
+  <script src="../assets/js/status-pesanan.js" defer></script>
+</body>
+</html>

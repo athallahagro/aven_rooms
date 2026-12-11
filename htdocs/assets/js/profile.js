@@ -78,7 +78,12 @@ function formatDate(value) {
 
 function statusLabel(status) {
   const labels = {
-    pending: "Menunggu",
+    menunggu: "Menunggu Konfirmasi",
+    pending: "Menunggu Konfirmasi",
+    dikonfirmasi: "Dikonfirmasi / Siap COD",
+    confirmed: "Dikonfirmasi / Siap COD",
+    selesai: "Selesai",
+    dibatalkan: "Dibatalkan",
     searching: "Sedang dicari",
     in_progress: "Diproses",
     completed: "Selesai",
@@ -114,9 +119,7 @@ function makeRecord(type, item) {
       ].filter(Boolean).join(" · "),
       amount: item.unit_price,
       reference: `ORD-${item.id}`,
-      link: item.unit_id
-        ? `detail-unit.html?id=${encodeURIComponent(item.unit_id)}`
-        : ""
+      link: `status-pesanan.html?id=${encodeURIComponent(item.id)}`
     };
   }
 
@@ -172,7 +175,7 @@ function renderRecord(record) {
   badge.className = "status-badge";
   badge.textContent = statusLabel(record.status);
 
-  if (["completed", "success", "paid", "sold"].includes(record.status)) {
+  if (["completed", "selesai", "success", "paid", "sold"].includes(record.status)) {
     badge.classList.add("selesai");
   }
 
@@ -202,7 +205,7 @@ function renderRecord(record) {
   if (record.link) {
     const link = document.createElement("a");
     link.href = record.link;
-    link.textContent = record.type === "search" ? "Pantau Status" : "Lihat Detail";
+    link.textContent = record.type === "search" || record.type === "purchase" ? "Pantau Status" : "Lihat Detail";
     action.appendChild(link);
   }
 
