@@ -1,4 +1,13 @@
+html,
 body {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   background-color: #fbf7f2;
 }
 
@@ -217,4 +226,46 @@ body {
 
 .form-layanan {
   scroll-margin-top: 24px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  margin-top: auto;
+  padding: 24px max(24px, calc((100% - 1120px) / 2));
+  color: #FFFFFF;
+  background: #371D10;
+  margin-bottom: 0px;
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.footer strong {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.footer p {
+  margin: 6px 0 0;
+  color: #F1E6D8;
+  font-size: 12px;
+}
+
+.footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.footer a {
+  color: #FFFFFF;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.footer a:hover {
+  text-decoration: underline;
 }
