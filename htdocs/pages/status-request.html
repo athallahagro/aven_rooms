@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aktivitas &amp; Status — Aven Rooms</title>
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css?v=2">
+  <link rel="stylesheet" href="../assets/css/status-pesanan.css?v=2">
+</head>
+<body>
+  <header class="header">
+    <nav class="navbarInti" aria-label="Navigasi utama">
+      <a class="brand" href="../index.html">
+        <img class="logo" src="../assets/img/logo%20aven.png" alt="">
+        <span>Aven Rooms</span>
+      </a>
+
+      <ul class="navlist">
+        <li><a href="../index.html">Beranda</a></li>
+        <li><a href="katalog.html">Katalog</a></li>
+        <li><a href="Layanan.html">Layanan</a></li>
+        <li><a href="status-request.html" class="aktif" aria-current="page">Aktivitas</a></li>
+        <li><a href="profil.html">Profil</a></li>
+      </ul>
+
+      <a class="btnMasuk" href="login.html">Masuk</a>
+    </nav>
+  </header>
+
+  <main class="halaman-pesanan">
+    <section class="header-pesanan">
+      <div>
+        <h1>Aktivitas Saya</h1>
+        <p>Pantau progres pesanan unit, request jasa cari device, dan pengajuan titip jual kamu di satu tempat.</p>
+      </div>
+      <a href="katalog.html" class="btn btn-secondary">Jelajahi Katalog</a>
+    </section>
+
+    <div class="aktivitas-tabs" id="aktivitas-tabs" role="tablist" aria-label="Kategori aktivitas">
+      <button type="button" class="aktivitas-tab aktif" data-tab="orders" role="tab" aria-selected="true">
+        Pesanan Unit <span class="tab-count" id="count-orders">0</span>
+      </button>
+      <button type="button" class="aktivitas-tab" data-tab="requests" role="tab" aria-selected="false">
+        Request Cari Device <span class="tab-count" id="count-requests">0</span>
+      </button>
+      <button type="button" class="aktivitas-tab" data-tab="consignments" role="tab" aria-selected="false">
+        Titip Jual <span class="tab-count" id="count-consignments">0</span>
+      </button>
+    </div>
+
+    <div class="filter-pesanan" id="filter-status" aria-label="Filter status"></div>
+
+    <div id="state-container" aria-live="polite"></div>
+    <section id="daftar-aktivitas" class="daftar-pesanan" aria-live="polite"></section>
+  </main>
+
+  <footer class="footer">
+    <div>
+      <strong>Aven Rooms</strong>
+      <p>Marketplace gadget bekas dengan laporan kondisi transparan, COD Jakarta, dan Rekber aman.</p>
+      <p>
+        WhatsApp: <a href="https://wa.me/6287864896700" target="_blank" rel="noopener noreferrer">087864896700</a>
+        &middot; Instagram: <a href="https://instagram.com/avenrooms" target="_blank" rel="noopener noreferrer">@avenrooms</a>
+        &middot; TikTok: <a href="https://www.tiktok.com/@avenrooms" target="_blank" rel="noopener noreferrer">@avenrooms</a>
+      </p>
+    </div>
+
+    <nav aria-label="Tautan layanan">
+      <a href="katalog.html">Ready Stock</a>
+      <a href="Layanan.html">Titip Jual</a>
+      <a href="Layanan.html">Cari Device</a>
+    </nav>
+  </footer>
+
+  <script src="../assets/js/status-request.js" defer></script>
+</body>
+</html>

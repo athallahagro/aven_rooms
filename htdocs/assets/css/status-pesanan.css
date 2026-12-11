@@ -118,6 +118,62 @@ body {
   font-size: 14px;
 }
 
+/* Tab kategori utama (halaman Aktivitas) */
+.aktivitas-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #E6DACB;
+}
+
+.aktivitas-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 1px solid #E6DACB;
+  background-color: #FFFFFF;
+  color: #6F5E50;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.aktivitas-tab:hover {
+  border-color: #7E4F30;
+  color: #7E4F30;
+}
+
+.aktivitas-tab.aktif {
+  background-color: #371D10;
+  border-color: #371D10;
+  color: #FFFFFF;
+}
+
+.tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+  background-color: #F1E6D8;
+  color: #371D10;
+}
+
+.aktivitas-tab.aktif .tab-count {
+  background-color: rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+}
+
 /* Filter tab */
 .filter-pesanan {
   display: flex;
@@ -385,6 +441,98 @@ body {
   color: #371D10;
 }
 
+.stepper.stepper-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.stepper.stepper-5 {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+/* Timeline riwayat request */
+.timeline-toggle-row {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-timeline-toggle {
+  background: none;
+  border: 1px solid #E6DACB;
+  border-radius: 9999px;
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #7E4F30;
+  cursor: pointer;
+}
+
+.btn-timeline-toggle:hover {
+  background-color: #F1E6D8;
+  border-color: #7E4F30;
+}
+
+.timeline-panel {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background-color: #FBF7F2;
+  border: 1px solid #EFE5D8;
+}
+
+.timeline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.timeline-entry {
+  position: relative;
+  padding-left: 18px;
+  border-left: 2px solid #D8C7B4;
+}
+
+.timeline-entry::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #7E4F30;
+}
+
+.timeline-entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #371D10;
+}
+
+.timeline-entry-date {
+  font-size: 12px;
+  font-weight: 400;
+  color: #6F5E50;
+}
+
+.timeline-entry-note {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #4A382B;
+  line-height: 1.5;
+}
+
 /* penjelasan status */
 .status-info-box {
   margin-top: 14px;
@@ -483,7 +631,9 @@ body {
     border-top: 1px dashed #E6DACB;
   }
 
-  .stepper {
+  .stepper,
+  .stepper.stepper-4,
+  .stepper.stepper-5 {
     grid-template-columns: 1fr;
   }
 }
