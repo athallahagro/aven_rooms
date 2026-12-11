@@ -1,0 +1,110 @@
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Profil &amp; Riwayat Transaksi — Aven Rooms</title>
+
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/profile.css">
+</head>
+
+<body>
+  <header class="header">
+    <nav class="navbarInti" aria-label="Navigasi utama">
+      <a class="brand" href="../index.html">
+        <img class="logo" src="../assets/img/logo%20aven.png" alt="">
+        <span>Aven Rooms</span>
+      </a>
+
+      <ul class="navlist">
+        <li><a href="../index.html">Beranda</a></li>
+        <li><a href="katalog.html">Katalog</a></li>
+        <li><a href="Layanan.html">Layanan</a></li>
+        <li><a href="status-request.html">Aktivitas</a></li>
+        <li><a href="profil.html" class="aktif" aria-current="page">Profil</a></li>
+      </ul>
+
+      <a class="btnMasuk" href="login.html">Masuk</a>
+    </nav>
+  </header>
+
+  <main class="halaman-profil">
+    <section class="judul-profil">
+      <h1>Profil &amp; Riwayat Transaksi</h1>
+      <p>Kelola data kontak dan lihat catatan pembelian, titip jual, serta pencarian device.</p>
+    </section>
+
+    <div class="layout-profil">
+      <!-- Data ini akan diisi dari API profil -->
+      <section class="kartu-profil" aria-labelledby="nama-profil">
+        <div class="identitas-profil">
+          <span id="inisial-profil" class="avatar-profil" aria-hidden="true"></span>
+          <div>
+            <h2 id="nama-profil">Memuat profil...</h2>
+            <p id="anggota-sejak">Memuat data...</p>
+          </div>
+        </div>
+
+        <dl class="data-kontak">
+          <div>
+            <dt>WhatsApp</dt>
+            <dd id="whatsapp-profil">—</dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd id="email-profil">—</dd>
+          </div>
+          <div>
+            <dt>Area COD Utama</dt>
+            <dd id="area-cod-profil">—</dd>
+          </div>
+        </dl>
+
+        <button id="tombol-ubah-kontak" class="tombol-sekunder" type="button">
+          Ubah Data Kontak
+        </button>
+
+        <a class="tautan-keluar" href="../api/auth/logout.php">Keluar Akun</a>
+      </section>
+
+      <!-- Riwayat transaksi akan dibuat oleh profil.js -->
+      <section class="riwayat-transaksi" aria-labelledby="judul-riwayat">
+        <div class="header-riwayat">
+          <h2 id="judul-riwayat">Riwayat Transaksi</h2>
+
+          <div class="filter-transaksi" id="filter-transaksi" aria-label="Filter riwayat">
+            <button type="button" class="aktif" data-type="all">Semua</button>
+            <button type="button" data-type="purchase">Pembelian</button>
+            <button type="button" data-type="search">Cari Device</button>
+            <button type="button" data-type="consignment">Titip Jual</button>
+          </div>
+        </div>
+
+        <p id="status-riwayat" class="status-riwayat" aria-live="polite">
+          Memuat riwayat transaksi...
+        </p>
+
+        <div id="daftar-riwayat" class="daftar-riwayat" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div>
+      <strong>Aven Rooms</strong>
+      <p>Marketplace gadget bekas dengan laporan kondisi transparan, COD Jakarta, dan Rekber aman.</p>
+    </div>
+
+    <nav aria-label="Tautan layanan">
+      <a href="katalog.html">Ready Stock</a>
+      <a href="Layanan.html">Titip Jual</a>
+      <a href="Layanan.html">Cari Device</a>
+    </nav>
+  </footer>
+
+  <script src="../assets/js/navbar.js" defer></script>
+  <script src="../assets/js/profile.js" defer></script>
+</body>
+</html>
